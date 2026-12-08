@@ -48,9 +48,7 @@ export function SiteFooter() {
         <div>
           <h3 className="font-semibold">التواصل</h3>
           <div className="mt-4 grid gap-2 text-sm text-white/76 ltr text-left">
-            <a href={`mailto:${company.emails.general}`}>{company.emails.general}</a>
-            <a href={`mailto:${company.emails.sales}`}>{company.emails.sales}</a>
-            <a href={`mailto:${company.emails.ops}`}>{company.emails.ops}</a>
+            <a href="mailto:hello@qbl.sa">hello@qbl.sa</a>
           </div>
           <p className="mt-4 text-sm leading-7 text-white/76">{company.address}</p>
         </div>
