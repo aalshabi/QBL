@@ -64,6 +64,7 @@ export const PUBLIC_ROUTES: { path: string; priority: number; changeFrequency: "
   { path: "/services/beauty-shield", priority: 0.9, changeFrequency: "monthly" },
   { path: "/cold-chain-system", priority: 0.8, changeFrequency: "monthly" },
   { path: "/sectors", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/sectors/sweets", priority: 0.8, changeFrequency: "monthly" },
   { path: "/quote", priority: 0.9, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
