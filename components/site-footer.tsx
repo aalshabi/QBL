@@ -28,6 +28,9 @@ export function SiteFooter() {
                 {item.label}
               </Link>
             ))}
+            <Link href="/sectors/sweets" className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              متاجر التمور والمعمول
+            </Link>
           </div>
         </div>
         <div>
