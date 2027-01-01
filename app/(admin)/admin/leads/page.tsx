@@ -54,8 +54,7 @@ export default async function AdminLeadsPage() {
         <Card className="border-amber-200 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
             <span className="font-semibold">التنبيه الفوري غير مفعّل.</span> الطلبات تُحفظ هنا لكن لا يصلك
-            إشعار عند وصولها. فعّله بضبط <code className="font-latin">LEAD_ALERT_PROVIDER</code> و{" "}
-            <code className="font-latin">RESEND_API_KEY</code> — وجهة الإرسال الحالية:{" "}
+            إشعار عند وصولها. فعّله بضبط <code className="font-latin">ZOHO_SMTP_PASSWORD</code> — يصل التنبيه إلى{" "}
             <span className="font-latin">{leadAlertRecipient()}</span>.
           </CardContent>
         </Card>

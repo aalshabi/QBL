@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import { leadSchema as schema } from "@/lib/lead-schema";
-import { saveLead } from "@/lib/leads";
+import { receiveLead, safeErrorLabel } from "@/lib/lead-intake";
 import {
   acquireRatePermit,
   readBoundedRequestJson,
   secureJsonHeaders,
 } from "@/lib/logestechs/request-security";
-import { notifyNewLead } from "@/lib/notifications/lead-alert";
 
 function clientIp(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -40,14 +39,11 @@ export async function POST(request: Request) {
     }
 
     try {
-      await saveLead(body.data);
+      await receiveLead(body.data, "unknown");
     } catch (error) {
-      console.error("[quote] failed to persist lead", error);
+      console.error(`[quote] failed to persist lead: ${safeErrorLabel(error)}`);
       return NextResponse.json({ error: "Could not save the request." }, { status: 500, headers: secureJsonHeaders });
     }
-
-    // الطلب محفوظ. فشل التنبيه يُسجَّل ولا يُفشل استجابة الزائر.
-    await notifyNewLead(body.data);
 
     return NextResponse.json(
       { ok: true, message: "Quote request received." },

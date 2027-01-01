@@ -1,10 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { SAUDI_MOBILE_ERROR } from "@/lib/contact";
+import { receiveLead, safeErrorLabel } from "@/lib/lead-intake";
+import { parseLeadSource } from "@/lib/lead-options";
 import { leadSchema } from "@/lib/lead-schema";
-import { saveLead } from "@/lib/leads";
-import { notifyNewLead } from "@/lib/notifications/lead-alert";
+import { acquireRatePermit } from "@/lib/logestechs/request-security";
 
 export type LeadResult = { ok: boolean; error?: string };
 
@@ -18,15 +20,21 @@ export async function submitLead(formData: FormData): Promise<LeadResult> {
     return { ok: false, error: "اكتب اسمك ورقم جوالك." };
   }
 
-  try {
-    await saveLead(parsed.data);
-  } catch (error) {
-    console.error("[lead] failed to persist", error);
-    return { ok: false, error: "تعذر حفظ الطلب، حاول مرة أخرى." };
+  // الحد نفسه في /api/quote وبالمفتاح نفسه. يُحسب بعد الفحص حتى لا يستهلكه خطأ كتابة.
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const permit = acquireRatePermit(`quote:ip:${ip}`, 5, 2);
+  if (!permit.ok) {
+    return { ok: false, error: "محاولات كثيرة، حاول بعد دقيقة." };
   }
 
-  // الطلب محفوظ. فشل التنبيه يُسجَّل ولا يُفشل استجابة الزائر.
-  await notifyNewLead(parsed.data);
+  try {
+    await receiveLead(parsed.data, parseLeadSource(formData.get("source")));
+  } catch (error) {
+    console.error(`[lead] failed to persist: ${safeErrorLabel(error)}`);
+    return { ok: false, error: "تعذر حفظ الطلب، حاول مرة أخرى." };
+  } finally {
+    permit.release();
+  }
 
   revalidatePath("/quote");
   return { ok: true };
