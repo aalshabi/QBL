@@ -2,6 +2,8 @@
 // المبدأ: لا ادعاء نجاح. بلا مفتاح تُعاد الحالة SKIPPED، ولا تُسجَّل "SENT" إلا بعد
 // قبول خادم زوهو. والسجل يحمل معرّف الطلب وحده، لا اسماً ولا جوالاً.
 
+import "server-only";
+
 import { CONTACT_DOMAIN, CONTACT_EMAILS } from "@/lib/contact";
 import {
   COVERAGE_AREA_OPTIONS,
@@ -55,7 +57,7 @@ export function leadAlertConfigured(): boolean {
 
 /** محارف التحكم وقلب الاتجاه: تزوّر شكل السطر أو ترتيبه دون أن تظهر. */
 function visible(value: string): string {
-  return value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, " ");
+  return value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200b\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, " ");
 }
 
 /**
@@ -153,27 +155,50 @@ function failureCode(error: unknown): string {
   return parts.join(" ") || "UNKNOWN";
 }
 
-/**
- * يُرسل التنبيه ولا يرمي استثناءً أبداً: الطلب محفوظ قبل هذه النقطة،
- * وفشل التنبيه لا يجوز أن يُفشل استجابة الزائر — لكنه يُسجَّل بصدق.
- */
-export async function notifyNewLead(
-  lead: LeadAlertInput,
-  source: LeadSource,
-  send: (mail: LeadAlertMail) => Promise<void> = sendViaZoho,
+/** لا يرمي أبداً: الطلب محفوظ قبل هذه النقطة، والفشل يُسجَّل بصدق ولا يصل الزائر. */
+async function deliver(
+  mail: LeadAlertMail,
+  subjectOfLog: string,
+  send: (mail: LeadAlertMail) => Promise<void>,
 ): Promise<LeadAlertResult> {
   if (!leadAlertConfigured()) {
-    console.warn(`[lead-alert] NOT CONFIGURED — لم يُرسل تنبيه للطلب ${lead.id}. اضبط ZOHO_SMTP_PASSWORD.`);
+    console.warn(`[lead-alert] NOT CONFIGURED — ${subjectOfLog}. اضبط ZOHO_SMTP_PASSWORD.`);
     return { status: "SKIPPED", reason: "NOT_CONFIGURED" };
   }
 
   try {
-    await send(buildLeadAlert(lead, source));
-    console.info(`[lead-alert] SENT — الطلب ${lead.id}`);
+    await send(mail);
+    console.info(`[lead-alert] SENT — ${subjectOfLog}`);
     return { status: "SENT" };
   } catch (error) {
     const reason = failureCode(error);
-    console.error(`[lead-alert] FAILED (${reason}) — الطلب ${lead.id} محفوظ لكن التنبيه لم يصل`);
+    console.error(`[lead-alert] FAILED (${reason}) — ${subjectOfLog}`);
     return { status: "FAILED", reason };
   }
+}
+
+export async function notifyNewLead(
+  lead: LeadAlertInput,
+  source: LeadSource,
+  send = sendViaZoho,
+): Promise<LeadAlertResult> {
+  return deliver(buildLeadAlert(lead, source), `الطلب ${lead.id}`, send);
+}
+
+/** يصل مرة عند بلوغ الحد، بلا بيانات زوار: التوقف الصامت يُقرأ على أنه لا طلبات. */
+export async function notifyAlertLimit(limit: number, send = sendViaZoho): Promise<LeadAlertResult> {
+  return deliver(
+    {
+      from: { name: `موقع ${CONTACT_DOMAIN}`, address: ALERT_ADDRESS },
+      to: ALERT_ADDRESS,
+      subject: `توقف تنبيه الطلبات حتى نهاية الساعة — أكثر من ${limit} طلباً`,
+      text: [
+        `وصل أكثر من ${limit} طلب عرض سعر خلال هذه الساعة، وقد يكون إرسالاً مزعجاً.`,
+        "الطلبات كلها محفوظة. راجعها في لوحة الإدارة، صفحة «العملاء المحتملون».",
+        "يعود التنبيه لكل طلب مع بداية الساعة القادمة.",
+      ].join("\n"),
+    },
+    "إشعار بلوغ الحد",
+    send,
+  );
 }
