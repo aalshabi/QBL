@@ -134,13 +134,13 @@ test("لا شيء يصل العمود إلا فارغاً أو قيمة من ق�
   }
 });
 
-test("حقول التأهيل لم تُجعل إلزامية — الإلزامي ما زال أربعة", () => {
+test("حقول التأهيل لم تُجعل إلزامية — الإلزامي الاسم والجوال وحدهما", () => {
   for (const key of QUALIFICATION_FIELDS) {
     const payload: Record<string, string> = { ...CORE };
     delete payload[key];
     assert.equal(leadSchema.safeParse(payload).success, true, `${key} أصبح إلزامياً — هذا يخفض إتمام الطلب`);
   }
-  for (const missing of ["name", "company", "email", "phone"]) {
+  for (const missing of ["name", "phone"]) {
     const payload: Record<string, string> = { ...CORE };
     delete payload[missing];
     assert.equal(leadSchema.safeParse(payload).success, false, `${missing} فقد إلزاميته`);

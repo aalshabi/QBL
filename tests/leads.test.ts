@@ -162,3 +162,26 @@ test("saveLead تحفظ حقول التأهيل وتعيدها listLeads كما 
   assert.equal(row.platform, "SALLA");
   assert.equal(row.coverageArea, "RIYADH_ALL");
 });
+
+test("طلب بالاسم والجوال وحدهما يُحفظ ويصل تنبيهه بلا عنوان رد فارغ", async () => {
+  delete process.env.DATABASE_URL;
+  setNodeEnv("development");
+  process.env.LEAD_ALERT_PROVIDER = "resend";
+  process.env.RESEND_API_KEY = "test-key-123456";
+
+  const minimal = { ...lead, company: "", email: "", message: "", dailyVolume: "", platform: "", coverageArea: "" };
+  await saveLead(minimal);
+  const [row] = await listLeads();
+  assert.equal(row.phone, lead.phone);
+  assert.equal(row.company, "");
+
+  let sent: Record<string, unknown> = {};
+  await notifyNewLead(minimal, async (_url, init) => {
+    sent = JSON.parse(String((init as RequestInit).body));
+    return new Response("{}", { status: 200 });
+  });
+  assert.ok(!("reply_to" in sent), "عنوان رد فارغ يجعل المزوّد يرفض البريد");
+  assert.equal(sent.subject, `طلب عرض سعر — ${lead.name}`);
+  assert.match(String(sent.text), /^المنشأة: لم يُكتب$/m);
+  assert.match(String(sent.text), /^البريد: لم يُكتب$/m);
+});

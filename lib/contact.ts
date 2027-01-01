@@ -29,3 +29,18 @@ export const CONTACT_PHONE = {
 export function whatsappLink(message?: string): string {
   return message ? `${CONTACT_PHONE.whatsapp}?text=${encodeURIComponent(message)}` : CONTACT_PHONE.whatsapp;
 }
+
+export const SAUDI_MOBILE_ERROR = "اكتب رقم جوال سعودي من 10 أرقام يبدأ بـ 05.";
+
+/**
+ * جوال سعودي بصيغة واحدة 05xxxxxxxx، أو null إن لم يكن كذلك. يقبل ما يكتبه الناس
+ * فعلاً: أرقاماً عربية، ومسافات وشرطات، و966 بأي بادئة.
+ */
+export function saudiMobile(value: string): string | null {
+  const digits = value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\s\-().\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+  const match = /^(?:(?:\+|00)?966)?0?(5\d{8})$/.exec(digits);
+  return match ? `0${match[1]}` : null;
+}

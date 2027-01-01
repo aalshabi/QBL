@@ -91,12 +91,16 @@ export default async function AdminLeadsPage() {
               <TableBody>
                 {leads.map((lead) => (
                   <TableRow key={lead.id}>
-                    <TableCell className="font-medium">{lead.company}</TableCell>
+                    <TableCell className="font-medium">{lead.company || "—"}</TableCell>
                     <TableCell>{lead.name}</TableCell>
                     <TableCell className="font-latin text-sm">
-                      <a className="text-[#00A7B6] hover:underline" href={`mailto:${lead.email}`}>
-                        {lead.email}
-                      </a>
+                      {lead.email ? (
+                        <a className="text-[#00A7B6] hover:underline" href={`mailto:${lead.email}`}>
+                          {lead.email}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
                     </TableCell>
                     <TableCell className="font-latin text-sm">
                       <a className="text-[#00A7B6] hover:underline" href={`tel:${lead.phone}`}>
