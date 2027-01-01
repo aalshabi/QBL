@@ -11,9 +11,9 @@ export const LANDING_BLOCKS: {
   deliveredCount: boolean;
   clients: boolean;
 } = {
-  trialOffer: false,
-  deliveredCount: false,
-  clients: false,
+  trialOffer: true,
+  deliveredCount: true,
+  clients: true,
 };
 
 export const TRIAL_OFFER = {
