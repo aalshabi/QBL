@@ -28,9 +28,9 @@ export const DELIVERED_COUNT = {
 };
 
 export const CLIENTS = [
-  { name: "أي مكان", logo: "/clients/aymakan.png", width: 320, height: 32 },
-  { name: "تصل", logo: "/clients/tasil.png", width: 320, height: 151 },
-  { name: "دخوني", logo: "/clients/dkhoni.png", width: 320, height: 44 },
+  { name: "أي مكان", logo: "/clients/aymakan.png", width: 480, height: 48 },
+  { name: "تصل", logo: "/clients/tasil.png", width: 480, height: 226 },
+  { name: "دخوني", logo: "/clients/dkhoni.png", width: 480, height: 66 },
 ];
 
 /**
