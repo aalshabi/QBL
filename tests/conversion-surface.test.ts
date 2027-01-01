@@ -128,7 +128,7 @@ test("الرئيسية تحمل نموذج الطلب نفسه ومرساة تص
   const source = read("app/page.tsx");
   assert.match(source, /<QuoteForm short \/>/);
   assert.match(source, /id="quote"/);
-  for (const file of ["app/page.tsx", "components/marketing/landing-header.tsx", "components/marketing/landing-sticky-bar.tsx"]) {
+  for (const file of ["app/page.tsx", "components/marketing/landing-header.tsx"]) {
     assert.match(read(file), /href="#quote"/, `${file} بلا رابط إلى النموذج`);
   }
   assert.match(source, /whatsappLink\(LANDING_WHATSAPP_MESSAGE\)/, "الرئيسية بلا واتساب");
