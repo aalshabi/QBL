@@ -2,20 +2,24 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck, MapPinned, PackageCheck, Route, ShieldCheck, Snowflake, Thermometer, Truck } from "lucide-react";
 import { SITE } from "@/lib/site";
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { HOME_LANGUAGES, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Refrigerated Last-Mile Delivery in Riyadh | QBL",
+const base = pageMetadata({
+  title: "Online Store Delivery in Riyadh, Chilled and Dry | QBL",
   description:
-    "QBL provides refrigerated last-mile delivery in Riyadh for businesses shipping temperature-sensitive products. Explore the services and request a quote.",
+    "QBL (Qaddam Babak Logistics) delivers online store orders inside Riyadh, chilled or dry, within 24 to 72 hours, with live vehicle tracking. Request a quote.",
   path: "/en",
   locale: "en_US",
+  languages: HOME_LANGUAGES,
 });
 
+// absolute: قالب الجذر يلحق الاسم العربي بكل عنوان، وهذه الصفحة إنجليزية.
+export const metadata: Metadata = { ...base, title: { absolute: "Online Store Delivery in Riyadh, Chilled and Dry | QBL" } };
+
 const SERVICES = [
-  ["B2B2C refrigerated delivery", "Temperature-aware last-mile delivery from business locations to end customers."],
+  ["Store order delivery", "Dry delivery from your store or warehouse to customers in Riyadh, with up to 3 delivery attempts."],
+  ["Chilled delivery", "Refrigerated, insulated vehicles with moderate cooling for heat-sensitive products. Your store sees the vehicle temperature during the trip. Not frozen transport."],
   ["Beauty Shield protected delivery", "Thermal protection for cosmetics and personal-care products in transit: insulated bags and boxes, an air-conditioned vehicle, and a documented handoff."],
-  ["Heat-sensitive products", "Organised delivery for products affected by transit heat, with handling procedures and documentation, and no unsupported certification claims."],
   ["In-city distribution", "Riyadh routes between warehouses, branches, points of sale, and end customers."],
 ];
 
@@ -23,7 +27,7 @@ const PROCESS = [
   ["01", PackageCheck, "Pickup", "Product, pickup point, handling notes, and delivery window are confirmed before loading."],
   ["02", Truck, "Dispatch", "Vehicle, route, and delivery instructions are assigned around the product risk."],
   ["03", Route, "Coordination", "Trip status and operational updates are shared when configured for the client account."],
-  ["04", FileCheck, "Confirmed delivery", "Delivery is closed with the agreed proof: signature, image, OTP, or report."],
+  ["04", FileCheck, "Confirmed delivery", "Delivery is closed with the agreed proof: photo or signature."],
 ];
 
 export default function EnHomePage() {
@@ -37,17 +41,17 @@ export default function EnHomePage() {
               {SITE.taglineEn}
             </p>
             <h1 className="mt-6 text-3xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-6xl">
-              Refrigerated delivery that protects product quality to the final meter
+              Online store delivery in Riyadh, chilled or dry
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slatebrand">
-              QBL provides refrigerated last-mile delivery in Riyadh for businesses handling temperature-sensitive products. Clean operations, clear handoff, and delivery proof when required.
+              We collect ready orders from your store or warehouse and deliver them to customers inside Riyadh. Chilled for heat-sensitive products, dry for everything else, with live vehicle tracking and proof of delivery.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/quote"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-white transition-colors hover:bg-primary-800"
               >
-                Request operations quote
+                Request a quote
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -89,13 +93,13 @@ export default function EnHomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-bold text-accent">Why QBL</p>
-            <h2 className="mt-3 text-3xl font-extrabold text-primary">Disciplined cold-chain operations, not generic delivery</h2>
+            <h2 className="mt-3 text-3xl font-extrabold text-primary">What changes when we deliver your orders</h2>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
               ["Temperature discipline", "Operations start from product sensitivity and required handling."],
               ["Clear delivery handoff", "Delivery proof is defined by the client operating model."],
-              ["Sensitive product fit", "Designed for cosmetics, skincare, haircare, perfume, and fulfillment-centre flows."],
+              ["Sensitive product fit", "Cosmetics, perfume, dates, chocolate, coffee, spices, gifts and packaged goods."],
               ["Scalable structure", "Routes and procedures can be repeated as volume grows."],
             ].map(([title, desc]) => (
               <article key={title} className="rounded-lg border border-muted bg-white p-5">
@@ -112,7 +116,7 @@ export default function EnHomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-bold text-accent">Services</p>
-            <h2 className="mt-3 text-3xl font-extrabold text-primary">Refrigerated services for serious businesses</h2>
+            <h2 className="mt-3 text-3xl font-extrabold text-primary">Delivery services for stores in Riyadh</h2>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(([title, desc]) => (

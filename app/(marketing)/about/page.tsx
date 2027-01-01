@@ -6,9 +6,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { aboutSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
-  title: "من نحن — شركة سعودية للتوصيل المبرّد آخر ميل في الرياض",
+  title: "من نحن: شركة سعودية لتوصيل طلبات المتاجر في الرياض",
   description:
-    "تعرّف على قدام بابك للخدمات اللوجستية: التوصيل المبرّد آخر ميل في الرياض، ورؤيتنا ورسالتنا ومنهج عملنا مع شركات B2B2C. تواصل مع فريق التشغيل.",
+    "شركة قدّام بابك للخدمات اللوجستية، تأسست في الرياض عام 2024 لتوصيل طلبات المتاجر من مقرها إلى باب العميل، مبرّدة أو جافة. تعرّف على طريقة عملنا.",
   path: "/about",
 });
 
@@ -18,15 +18,15 @@ export default function AboutPage() {
         <JsonLd data={aboutSchema} />
       <ContentPage
         eyebrow="من نحن"
-        title="شركة سعودية متخصصة في التوصيل المبرّد آخر ميل من الرياض"
-        description={`${company.tradeName} تأسست عام ${company.foundedYear} لتخدم الشركات التي تحتاج تسليمًا مبردًا موثوقًا، واضحًا، وقابلًا للقياس داخل الرياض.`}
+        title="قدّام بابك: شركة سعودية لتوصيل طلبات المتاجر داخل الرياض"
+        description={`تأسست شركة قدّام بابك للخدمات اللوجستية عام ${company.foundedYear} في الرياض. ننفّذ الميل الأخير بين المتجر وعميله: نستلم الطلب الجاهز، وننقله مبرّداً أو جافاً، ونثبت تسليمه.`}
         items={[
           { title: "الرؤية", description: company.vision },
           { title: "الرسالة", description: company.mission },
           { title: "الوعد التشغيلي", description: company.promise },
           { title: "القيم", description: company.values.join("، ") },
-          { title: "الجمهور الأساسي", description: "شركات B2B2C التي تعتمد على سلامة المنتج وتجربة العميل النهائي." },
-          { title: "منهج العمل", description: "ربط التتبع، درجة الحرارة، إسناد المندوب، وإثبات التسليم ضمن مسار تشغيلي واحد." },
+          { title: "لمن نعمل", description: "المتاجر الإلكترونية والعلامات التي تجهّز طلباتها في الرياض، ومراكز الفلفلمنت التي تحتاج من يوصل طلباتها." },
+          { title: "طريقة العمل", description: "استلام موثّق بصورة، وتتبع مباشر للمركبة، وإثبات تسليم بصورة أو توقيع.", href: "/services/store-delivery", linkLabel: "خطوات توصيل الطلب" },
         ]}
       />
       </>

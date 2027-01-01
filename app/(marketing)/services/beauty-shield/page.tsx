@@ -25,13 +25,14 @@ import {
   Warehouse,
 } from "lucide-react";
 import PageHero from "@/components/PageHero";
-import { SITE } from "@/lib/site";
+import { Breadcrumbs } from "@/components/marketing/breadcrumbs";
+import { whatsappLink } from "@/lib/contact";
 import { JsonLd } from "@/components/seo/json-ld";
 import { beautyShieldSchema } from "@/lib/structured-data";
 import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata = {
-  title: "توصيل التجميل والعطور بحماية حرارية — الرياض | QBL",
+  title: "توصيل منتجات التجميل والعطور في الرياض",
   description:
     "توصيل يحمي مستحضرات التجميل والعناية والعطور من حرارة الجو داخل الرياض: مكياج، سيروم، عطور، وهدايا موسمية، لمتاجر Beauty ومراكز الفلفلمنت.",
   keywords: [
@@ -108,7 +109,7 @@ const TIERS: {
 const AUDIENCES: { icon: LucideIcon; label: string }[] = [
   { icon: Store, label: "علامات تجميل سعودية ناشئة" },
   { icon: Droplets, label: "علامات العطور" },
-  { icon: ShoppingBag, label: "متاجر Beauty الإلكترونية (سلّة، زد، Shopify)" },
+  { icon: ShoppingBag, label: "متاجر Beauty الإلكترونية" },
   { icon: Sparkles, label: "علامات DTC" },
   { icon: Truck, label: "موزّعو التجميل والعطور" },
   { icon: MapPinned, label: "علامات أجنبية داخلة للسوق السعودي" },
@@ -126,16 +127,22 @@ const WHY_QBL_BEAUTY: string[] = [
 ];
 
 export default function BeautyShieldPage() {
-  const whatsappHref = `https://wa.me/${SITE.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
-    "السلام عليكم، أرغب بالاستفسار عن خدمة Beauty Shield لتوصيل منتجات التجميل والعناية."
-  )}`;
+  const whatsappHref = whatsappLink("السلام عليكم، أرغب بالاستفسار عن خدمة Beauty Shield لتوصيل منتجات التجميل والعناية.");
 
   return (
     <>
       <JsonLd data={beautyShieldSchema} />
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+        <Breadcrumbs
+          trail={[
+            { name: "الخدمات", path: "/services" },
+            { name: "التجميل والعطور", path: "/services/beauty-shield" },
+          ]}
+        />
+      </div>
       <PageHero
         eyebrow="QBL Beauty Shield"
-        title="توصيل منتجات التجميل والعناية بحماية من حرارة الجو"
+        title="توصيل منتجات التجميل والعطور في الرياض بحماية من الحرارة"
         description="منتجات السيروم، فيتامين C، الكريمات الحساسة، والمنتجات العضوية تحتاج توصيلاً مختلفاً عن الطرود العادية. قدام بابك توفر خدمة توصيل محمي حرارياً داخل الرياض، تساعد المتاجر والعيادات على حماية جودة المنتج وتجربة العميل."
         ctaHref="/quote?service=beauty-shield"
         ctaLabel="اطلب تجربة 10 طلبات"

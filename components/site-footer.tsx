@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { company, footerServiceLinks } from "@/lib/company";
+import { CONTACT_EMAILS, CONTACT_PHONE } from "@/lib/contact";
 
 const SECONDARY_LINKS = [
+  { href: "/about", label: "من نحن" },
+  { href: "/faq", label: "الأسئلة الشائعة" },
   { href: "/company-profile", label: "الملف التعريفي" },
-  { href: "/why-us", label: "لماذا QBL" },
-  { href: "/compliance", label: "الالتزام والجودة" },
+  { href: "/why-us", label: "لماذا قدّام بابك" },
+  { href: "/compliance", label: "السلامة والتوثيق" },
   { href: "/sla", label: "مستوى الخدمة" },
-  { href: "/case-studies", label: "دراسات حالة" },
+  { href: "/fleet-tech", label: "تتبع المركبات" },
+  { href: "/contact", label: "التواصل" },
+  { href: "/case-studies", label: "أمثلة تشغيلية" },
   { href: "/en", label: "English" },
 ];
 
@@ -28,9 +33,6 @@ export function SiteFooter() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/sectors/sweets" className="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              متاجر التمور والمعمول
-            </Link>
           </div>
         </div>
         <div>
@@ -48,7 +50,8 @@ export function SiteFooter() {
         <div>
           <h3 className="font-semibold">التواصل</h3>
           <div className="mt-4 grid gap-2 text-sm text-white/76 ltr text-left">
-            <a href="mailto:hello@qbl.sa">hello@qbl.sa</a>
+            <a href={`tel:${CONTACT_PHONE.e164}`}>{CONTACT_PHONE.display}</a>
+            <a href={`mailto:${CONTACT_EMAILS.hello}`}>{CONTACT_EMAILS.hello}</a>
           </div>
           <p className="mt-4 text-sm leading-7 text-white/76">{company.address}</p>
         </div>

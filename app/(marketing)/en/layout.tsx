@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    default: "QBL — Refrigerated Last-Mile Delivery in Riyadh",
+    default: "QBL | Online Store Delivery in Riyadh",
     template: "%s | QBL",
   },
   description:
-    "QBL — Qaddam Babak Logistics. Refrigerated last-mile delivery in Riyadh for temperature-sensitive products, with disciplined operations and clear delivery handoff.",
+    "Qaddam Babak Logistics delivers online store orders inside Riyadh, chilled or dry, with live vehicle tracking and proof of delivery.",
 };
 
 export default function EnLayout({ children }: { children: React.ReactNode }) {

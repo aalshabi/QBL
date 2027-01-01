@@ -1,12 +1,12 @@
 import {
   ClipboardCheck,
-  Droplets,
+  Coffee,
   FileCheck,
+  Gift,
   MapPinned,
   PackageCheck,
   Route,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Thermometer,
   Truck,
@@ -15,11 +15,11 @@ import {
 
 import type { LucideIcon } from "lucide-react";
 
-import { CONTACT_EMAILS } from "@/lib/contact";
+import { CONTACT_EMAILS, CONTACT_PHONE } from "@/lib/contact";
 
 export const SITE = {
   brand: "QBL",
-  brandAr: "قدام بابك",
+  brandAr: "قدّام بابك",
   brandFull: "QBL — Qaddam Babak Logistics",
   brandLong: "شركة قدام بابك للخدمات اللوجستية",
   brandLongEn: "Qaddam Babak Logistics",
@@ -33,7 +33,7 @@ export const SITE = {
   unifiedNo: "7038401902",
   address: "الرياض، طريق أبو عبيدة عامر بن الجراح، 4480",
   postalCode: "14256",
-  phone: "+966 55 632 0555",
+  phone: CONTACT_PHONE.display,
   emails: CONTACT_EMAILS,
 };
 
@@ -126,10 +126,10 @@ export const PROCESS = [
 ];
 
 export const SECTORS = [
-  { icon: Warehouse, title: "مستودعات وشركات الفلفلمنت", desc: "طبقة توصيل مبرّد متخصصة تُدمج مع عمليات مراكز الفلفلمنت لحماية مخزون عملائهم من التجميل والعناية والعطور." },
-  { icon: Sparkles, title: "التجميل والعناية بالبشرة والشعر", desc: "توصيل محمي حرارياً للمكياج ومنتجات Skincare و Haircare من المصنّع أو المستودع حتى العميل النهائي." },
-  { icon: Droplets, title: "العطور", desc: "نقل مناسب للعطور ومجموعات الهدايا العطرية التي تتأثر بحرارة النقل." },
-  { icon: ShoppingBag, title: "متاجر Beauty الإلكترونية", desc: "دعم متاجر سلّة وزد و Shopify التي تبيع منتجات تجميل وعناية وعطور مباشرة للمستهلك." },
+  { icon: Sparkles, title: "التجميل والعناية والعطور", desc: "توصيل مبرّد للسيروم والكريمات والعطور، وجاف لما لا تؤثر فيه الحرارة.", href: "/services/beauty-shield" },
+  { icon: Gift, title: "التمور والمعمول والشوكولاتة", desc: "مناولة حذرة للعلب والقطع الهشة، وتبريد معتدل لما يتأثر بالحرارة.", href: "/sectors/sweets" },
+  { icon: Coffee, title: "القهوة والبهارات والهدايا", desc: "توصيل جاف للعبوات المغلّفة والزجاجية، مع صورة لحالة الطرد عند الاستلام.", href: "/sectors" },
+  { icon: Warehouse, title: "شركات الفلفلمنت", desc: "نستلم الطلبات الجاهزة من مستودعكم ونوصلها إلى العملاء داخل الرياض.", href: "/sectors" },
 ];
 
 export const OPERATIONS = [

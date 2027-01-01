@@ -83,7 +83,6 @@ const nextConfig: NextConfig = {
       { source: "/how-it-works", destination: "/cold-chain-system", permanent: true },
       { source: "/operations-demo", destination: "/cold-chain-system", permanent: true },
       { source: "/quality", destination: "/compliance", permanent: true },
-      { source: "/faq", destination: "/services", permanent: true },
       { source: "/trial", destination: "/quote", permanent: true },
     ];
   },
@@ -107,7 +106,9 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
-        source: "/track/:token*",
+        // + لا *: النجمة تطابق صفراً من المقاطع، فكانت تمنع فهرسة /track العامة
+        // نفسها. المقصود روابط التتبع الموقّعة وحدها.
+        source: "/track/:token+",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
