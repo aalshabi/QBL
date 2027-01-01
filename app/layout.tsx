@@ -21,22 +21,24 @@ export const metadata: Metadata = {
   // metadataBase يحوّل كل رابط نسبي إلى مطلق في canonical و Open Graph.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "قدام بابك QBL | توصيل مبرّد آخر ميل في الرياض",
-    template: "%s | QBL",
+    default: "قدّام بابك | توصيل طلبات المتاجر داخل الرياض",
+    // الاسم الذي يعرفه العميل ويبحث به، لا الاختصار. الصفحات لا تكتبه بنفسها
+    // حتى لا يتكرر مرتين في نتيجة البحث.
+    template: "%s | قدّام بابك",
   },
-  description: "منصة QBL للتوصيل المبرّد آخر ميل في الرياض مع تتبع لحظي وكود استلام.",
-  applicationName: "QBL",
+  description: "قدّام بابك للخدمات اللوجستية: توصيل طلبات المتاجر داخل الرياض، مبرّد وجاف، بتتبع تفاعلي وتوثيق للتسليم.",
+  applicationName: "قدّام بابك",
   alternates: {
     canonical: "/",
     languages: { "ar-SA": "/", en: "/en", "x-default": "/" },
   },
   openGraph: {
     type: "website",
-    siteName: "QBL — قدام بابك",
+    siteName: "قدّام بابك للخدمات اللوجستية",
     locale: "ar_SA",
     url: SITE_URL,
-    title: "قدام بابك QBL | توصيل مبرّد آخر ميل في الرياض",
-    description: "توصيل مبرّد آخر ميل داخل الرياض لعلامات التجميل والعناية والعطور، بتتبع وكود استلام.",
+    title: "قدّام بابك | توصيل طلبات المتاجر داخل الرياض",
+    description: "توصيل مبرّد وجاف لطلبات المتاجر داخل الرياض، بتتبع تفاعلي وتوثيق للاستلام والتسليم.",
   },
   twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",

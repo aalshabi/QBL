@@ -13,7 +13,7 @@ export function ContentPage({
   eyebrow: string;
   title: string;
   description: string;
-  items: { title: string; description: string }[];
+  items: { title: string; description: string; href?: string; linkLabel?: string }[];
 }) {
   return (
     <main>
@@ -26,6 +26,11 @@ export function ContentPage({
                 <CheckCircle2 className="h-6 w-6 text-accent" />
                 <h2 className="mt-4 text-lg font-bold text-primary">{item.title}</h2>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.description}</p>
+                {item.href && item.linkLabel ? (
+                  <Link href={item.href} className="mt-4 inline-block text-sm font-bold text-primary underline underline-offset-4">
+                    {item.linkLabel}
+                  </Link>
+                ) : null}
               </CardContent>
             </Card>
           ))}

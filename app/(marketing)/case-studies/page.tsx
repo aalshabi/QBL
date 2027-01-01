@@ -9,9 +9,9 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "سيناريوهات توصيل مبرّد: تجميل وعطور وفلفلمنت بالرياض",
+  title: "كيف نوصل طلبات التجميل والعطور والفلفلمنت",
   description:
-    "سيناريوهات تشغيل التوصيل المبرّد في الرياض لعلامات التجميل والعناية والعطور ومراكز الفلفلمنت: التحدي والحل والأثر المتوقع. اطلب دراسة تشغيل لقطاعك.",
+    "ثلاثة أمثلة تشغيلية للتوصيل داخل الرياض: متجر تجميل، ومتجر عطور، ومركز فلفلمنت. المشكلة في كل حالة، وطريقة نقلها وتوثيقها.",
   path: "/case-studies",
 });
 
@@ -20,9 +20,9 @@ export default function CaseStudiesPage() {
     <main>
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="دراسات حالة تشغيلية"
-          title="سيناريوهات جاهزة للنقاش مع علامات التجميل والعناية والعطور ومراكز الفلفلمنت"
-          description="هذه أمثلة تشغيلية مبنية على قطاعات QBL المستهدفة. عند توفر عملاء فعليين يمكن تحويلها إلى قصص نجاح موثقة بالأرقام والصور."
+          eyebrow="أمثلة تشغيلية"
+          title="كيف نوصل ثلاثة أنواع من الطلبات داخل الرياض"
+          description="أمثلة توضح طريقة العمل لكل نوع من المتاجر، وليست قصصاً عن عملاء بعينهم."
         />
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
           {caseStudies.map((study) => (
@@ -40,7 +40,7 @@ export default function CaseStudiesPage() {
                     {study.solution}
                   </p>
                   <p>
-                    <strong className="text-primary">الأثر المتوقع: </strong>
+                    <strong className="text-primary">الفائدة للمتجر: </strong>
                     {study.outcome}
                   </p>
                 </div>
@@ -53,7 +53,7 @@ export default function CaseStudiesPage() {
       <section className="bg-muted/60">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-4 md:grid-cols-3">
-            {["قياس زمن التسليم", "رصد استثناءات الحرارة", "توثيق التسليم والمرتجعات"].map((item) => (
+            {["نافذة تسليم معلنة", "حرارة مركبة يراها المتجر", "توثيق التسليم والمرتجعات"].map((item) => (
               <div key={item} className="flex items-center gap-3 rounded-lg bg-background p-4 font-medium shadow-sm">
                 <CheckCircle2 className="h-5 w-5 text-accent" />
                 {item}

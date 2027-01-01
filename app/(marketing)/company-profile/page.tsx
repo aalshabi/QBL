@@ -9,9 +9,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { companyProfileSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
-  title: "ملف تعريفي: مزوّد توصيل مبرّد آخر ميل في الرياض",
+  title: "الملف التعريفي للشركة",
   description:
-    "الملف التعريفي لشركة قدام بابك: التوصيل المبرّد آخر ميل في الرياض، الخدمات، العنوان، السجل التجاري 1010985560. اطبع الملف وشاركه مع فريق المشتريات.",
+    "الملف التعريفي لشركة قدّام بابك للخدمات اللوجستية: توصيل طلبات المتاجر داخل الرياض، الخدمات، العنوان، والسجل التجاري 1010985560. للطباعة والمشاركة.",
   path: "/company-profile",
 });
 
@@ -23,7 +23,7 @@ export default function CompanyProfilePage() {
         <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <Badge className="bg-accent text-accent-foreground">Company Profile</Badge>
+              <Badge className="bg-accent text-accent-foreground">الملف التعريفي</Badge>
               <h1 className="mt-4 text-4xl font-bold text-primary">{company.officialName}</h1>
               <p className="mt-3 text-lg text-muted-foreground ltr text-right">{company.tradeName} · {company.abbreviation}</p>
             </div>
@@ -83,7 +83,7 @@ export default function CompanyProfilePage() {
             <Card className="rounded-lg">
               <CardHeader><CardTitle>نقاط التميز</CardTitle></CardHeader>
               <CardContent className="grid gap-2 text-sm">
-                {differentiators.map((item) => <p key={item}>• {item}</p>)}
+                {differentiators.map((item) => <p key={item.title}>• {item.title}</p>)}
               </CardContent>
             </Card>
           </div>

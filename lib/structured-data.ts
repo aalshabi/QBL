@@ -1,6 +1,6 @@
 // الحقائق المعتمدة فقط — المصدر lib/site.ts و lib/contact.ts. لا رقم خارجها.
 
-import { CONTACT_EMAILS } from "@/lib/contact";
+import { CONTACT_EMAILS, CONTACT_PHONE } from "@/lib/contact";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -22,14 +22,19 @@ const IDENTIFIERS = [
 ];
 
 export const organizationSchema = {
-  "@type": "Organization",
+  // LocalBusiness نوع فرعي من Organization، ويعلن العنوان ونطاق الخدمة لنشاط محلي.
+  // ساعات العمل غائبة عمداً: لا مصدر معتمداً لها بعد.
+  "@type": "LocalBusiness",
   "@id": ORGANIZATION_ID,
-  name: "QBL — قدام بابك للخدمات اللوجستية",
+  name: "قدّام بابك للخدمات اللوجستية",
   legalName: "شركة قدام بابك للخدمات اللوجستية",
-  alternateName: ["QBL", "قدام بابك", "Qaddam Babak Logistics"],
+  alternateName: ["قدّام بابك", "قدام بابك", "QBL", "Qaddam Babak Logistics"],
   url: SITE_URL,
-  email: CONTACT_EMAILS.info,
-  telephone: "+966556320555",
+  logo: absoluteUrl("/icons/icon-512.svg"),
+  image: absoluteUrl("/opengraph-image"),
+  description: "توصيل طلبات المتاجر داخل الرياض، مبرّد وجاف، بتتبع تفاعلي وتوثيق للاستلام والتسليم.",
+  email: CONTACT_EMAILS.hello,
+  telephone: CONTACT_PHONE.e164,
   address: POSTAL_ADDRESS,
   areaServed: AREA_SERVED,
   identifier: IDENTIFIERS,
@@ -43,7 +48,8 @@ export const homeSchema = {
       "@type": "WebSite",
       "@id": WEBSITE_ID,
       url: SITE_URL,
-      name: "QBL",
+      name: "قدّام بابك",
+      alternateName: ["QBL", "قدام بابك"],
       inLanguage: "ar-SA",
       publisher: { "@id": ORGANIZATION_ID },
     },
@@ -74,7 +80,7 @@ export const contactSchema = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
   url: absoluteUrl("/contact"),
-  name: "التواصل مع QBL",
+  name: "التواصل مع قدّام بابك",
   inLanguage: "ar-SA",
   isPartOf: { "@id": WEBSITE_ID },
   mainEntity: organizationSchema,
@@ -92,11 +98,44 @@ export const beautyShieldSchema = {
   provider: { "@id": ORGANIZATION_ID },
 };
 
-export const coldChainBreadcrumb = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "الرئيسية", item: absoluteUrl("/") },
-    { "@type": "ListItem", position: 2, name: "النظام التشغيلي", item: absoluteUrl("/cold-chain-system") },
-  ],
-};
+/** مسار التنقل كما يراه الزائر أعلى الصفحة — الرئيسية تُضاف تلقائياً. */
+export function breadcrumbSchema(trail: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "الرئيسية", path: "/" }, ...trail].map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+/** خدمة واحدة مرتبطة بالمنشأة. لا سعر ولا تقييم: كلاهما خارج المعروض على الصفحة. */
+export function serviceSchema({
+  name,
+  serviceType,
+  description,
+  path,
+}: {
+  name: string;
+  serviceType: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    url: absoluteUrl(path),
+    name,
+    serviceType,
+    description,
+    areaServed: AREA_SERVED,
+    provider: { "@type": "LocalBusiness", "@id": ORGANIZATION_ID, name: organizationSchema.name, url: SITE_URL },
+  };
+}
+
+export const coldChainBreadcrumb = breadcrumbSchema([
+  { name: "النظام التشغيلي", path: "/cold-chain-system" },
+]);

@@ -4,24 +4,25 @@ import { CalendarHeart, Cookie, Gift, Route, Snowflake } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Breadcrumbs } from "@/components/marketing/breadcrumbs";
+import { CONTACT_PHONE, whatsappLink } from "@/lib/contact";
 import { pageMetadata } from "@/lib/seo";
 import styles from "./sector.module.css";
 
-const title = "خيارات توصيل لمتاجر التمور والمعمول في الرياض | قدّام بابك";
-const whatsapp = "https://wa.me/966556320555";
+const whatsapp = whatsappLink("السلام عليكم، لدي متجر تمور أو معمول وأرغب بمعرفة تفاصيل التوصيل داخل الرياض.");
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title,
-    description: "اطلب تقييم احتياجات توصيل التمور والمعمول داخل الرياض، بما فيها المناولة والتبريد المعتدل عند الحاجة حسب تعليمات المنتج.",
+    title: "توصيل التمور والمعمول والشوكولاتة في الرياض",
+    description: "توصيل طلبات متاجر التمور والمعمول والشوكولاتة داخل الرياض: تبريد معتدل لما يتأثر بالحرارة، ومناولة حذرة لعلب الهدايا والقطع الهشة في المواسم.",
     path: "/sectors/sweets",
   }),
-  title: { absolute: title },
 };
 
 const products = [
   { title: "التمور", text: "الرطب والتمور المحشوة حساسة للحرارة، وعلب الهدايا تحتاج مناولة تحفظ شكل التغليف.", tag: "طلب هدية", icon: Gift },
   { title: "المعمول", text: "قطع هشة تتفتت بالضغط، والطلب عليها يرتفع في رمضان والعيدين.", tag: "قابل للكسر", icon: Cookie },
+  { title: "الشوكولاتة", text: "تفقد شكلها بالحرارة قبل أن تصل، لذلك ننقلها بتبريد معتدل في مركبة مبرّدة ومعزولة.", tag: "حساسة للحرارة", icon: Snowflake },
 ];
 
 const services = [
@@ -40,11 +41,12 @@ export default function SweetsSectorPage() {
       <section className="bg-[var(--sector-cocoa)] text-white">
         <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[3fr_2fr]`}>
           <div>
-            <Badge className="bg-[var(--sector-pistachio)] text-[#0D1B3A]">التمور · المعمول</Badge>
-            <h1 className="mt-4 text-[36px] leading-tight font-extrabold lg:text-[48px]">خيارات توصيل لمتاجر التمور والمعمول في الرياض</h1>
+            <Breadcrumbs inverse trail={[{ name: "القطاعات", path: "/sectors" }, { name: "التمور والمعمول", path: "/sectors/sweets" }]} />
+            <Badge className="mt-6 bg-[var(--sector-pistachio)] text-[#0D1B3A]">التمور · المعمول · الشوكولاتة</Badge>
+            <h1 className="mt-4 text-[36px] leading-tight font-extrabold lg:text-[48px]">توصيل التمور والمعمول والشوكولاتة في الرياض</h1>
             <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--sector-cream-strong)]">شاركنا نوع المنتج وتغليفه ومسار التوصيل داخل الرياض. نقيّم احتياج المناولة والتبريد المعتدل عند الحاجة حسب تعليمات المنتج.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild className={`${focus} bg-[#00A7B6] text-[#0D1B3A] hover:bg-[#3FCBD6] focus-visible:outline-white`}><a href={whatsapp}>اطلب عرض سعر</a></Button>
+              <Button asChild className={`${focus} bg-[#00A7B6] text-[#0D1B3A] hover:bg-[#3FCBD6] focus-visible:outline-white`}><a href={whatsapp} target="_blank" rel="noopener">اطلب عرض سعر</a></Button>
               <Button asChild variant="outline" className={`${focus} border-white bg-transparent text-white`}><Link href="/track">تتبّع شحنة قائمة</Link></Button>
             </div>
           </div>
@@ -61,7 +63,7 @@ export default function SweetsSectorPage() {
       <section className="bg-[var(--sector-cream)] text-[var(--sector-cocoa)]">
         <div className={wrap}>
           <h2 className={heading}>لكل نوع حاجته في الطريق</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {products.map(({ title: name, text, tag, icon: Icon }) => (
               <Card key={name} className="bg-white text-[var(--sector-cocoa)]">
                 <CardHeader>
@@ -106,7 +108,7 @@ export default function SweetsSectorPage() {
           <p className="mb-4 leading-7">أخبرنا بنوع منتجك وحجم طلباتك اليومية، ونرسل لك عرض سعر.</p>
           <div className="flex flex-wrap gap-3">
             <Button asChild className={`${focus} bg-[#00A7B6] text-[#0D1B3A] hover:bg-[#3FCBD6] focus-visible:outline-white`}><a href={whatsapp}>واتساب</a></Button>
-            <Button asChild variant="outline" className={`${focus} border-white bg-transparent text-white`}><a href="tel:+966556320555" aria-label="اتصل على +966 55 632 0555"><bdi dir="ltr">+966 55 632 0555</bdi></a></Button>
+            <Button asChild variant="outline" className={`${focus} border-white bg-transparent text-white`}><a href={`tel:${CONTACT_PHONE.e164}`} aria-label={`اتصل على ${CONTACT_PHONE.display}`}><bdi dir="ltr">{CONTACT_PHONE.display}</bdi></a></Button>
             <Button asChild variant="outline" className={`${focus} border-white bg-transparent text-white`}><Link href="/track">تتبّع شحنة قائمة</Link></Button>
           </div>
         </div>

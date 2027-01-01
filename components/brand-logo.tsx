@@ -21,7 +21,7 @@ export function BrandLogo({ className, href = "/", inverse = false, size = "md" 
   const gradientId = `qbl-tail-${size}-${inverse ? "inverse" : "default"}`;
 
   return (
-    <Link href={href} className={cn("inline-flex flex-col items-center leading-none", className)} aria-label="قدام بابك - QBL">
+    <Link href={href} className={cn("inline-flex flex-col items-center leading-none", className)} aria-label="قدّام بابك، الصفحة الرئيسية">
       <div dir="ltr" className="flex items-end gap-0">
         <svg width={scale.mark} height={scale.mark} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" className="shrink-0">
           <defs>

@@ -18,6 +18,20 @@ Last reviewed: 2026-10-14. This register is the publication gate for `qbl.sa`.
 | 10–15 second location freshness | Unknown | Do not publish | UI copy/design existed without production telemetry evidence |
 | Fixed response/delivery SLA | Unknown | Values must be contract-specific | No approved historical performance evidence supplied |
 
+## Owner updates, 2026-12-31 and 2027-01-01
+
+These rows supersede the ones above. The evidence is the owner's own statement, not a test trace.
+
+| Claim or capability | State | Public wording allowed |
+|---|---|---|
+| Chilled and dry delivery inside Riyadh, all store categories | Ready | Chilled means moderate cooling, never frozen. Medicines, hot meals, cream desserts and fresh flowers stay excluded |
+| Interactive vehicle tracking | Ready | The store sees the vehicle on a live map during delivery. No refresh interval |
+| Vehicle temperature tracking | Ready | The store sees the vehicle's temperature during chilled trips. No range, no per-item or per-order reading |
+| Zid | Ready | Available among Zid's shipping apps |
+| Salla | Planned | May be described as in preparation and not yet launched |
+| Storage and order preparation | Ready | Through partners only |
+| Store creation or development at no charge | Ready | Only for stores that sign a delivery agreement; the platform subscription is not included |
+
 ## Publication rule
 
 A capability may move to **Ready** only when its owner, acceptance criteria, environment, evidence URL or test ID, and review date are recorded. `Pilot`, `Planned`, and `Unknown` claims must be qualified exactly as shown above or omitted.

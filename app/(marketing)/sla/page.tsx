@@ -8,19 +8,19 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "نموذج SLA للتوصيل المبرّد آخر ميل في الرياض",
+  title: "مستوى الخدمة ومدة التوصيل داخل الرياض",
   description:
-    "نموذج مؤشرات قابلة للتعاقد للتوصيل المبرّد آخر ميل بالرياض: تتبع، كود استلام، استثناءات الحرارة، وتجاوز موثق. لفرق المشتريات — اطلب SLA مخصصاً.",
+    "حدود خدمة توصيل طلبات المتاجر داخل الرياض: نافذة 24 إلى 72 ساعة، حتى 3 محاولات، حدود الوزن والمقاس، وتوثيق الاستلام والتسليم.",
   path: "/sla",
 });
 
 const slaTable = [
-  { metric: "تفعيل رابط التتبع", target: "عند حالة Out for Delivery", owner: "النظام / العمليات" },
-  { metric: "تحديث موقع المندوب", target: "كل 10-15 ثانية أو عند تغير الموقع", owner: "واجهة المندوب" },
-  { metric: "محاولات OTP", target: "حد أقصى 5 محاولات", owner: "النظام" },
-  { metric: "إعادة إرسال الكود", target: "مسار موثق عبر NotificationLog", owner: "SMS/WhatsApp Adapter" },
-  { metric: "استثناءات الحرارة", target: "Warning / Critical حسب النطاق", owner: "العمليات" },
-  { metric: "التجاوز اليدوي", target: "مدير عمليات + سبب إلزامي", owner: "Ops Manager" },
+  { metric: "نافذة التسليم", target: "من 24 إلى 72 ساعة من استلام الشحنة الجاهزة", note: "لا يُحتسب يوم الجمعة والعطل الرسمية" },
+  { metric: "محاولات التوصيل", target: "حتى 3 محاولات", note: "مع إعادة تنسيق الموعد مع العميل" },
+  { metric: "وزن الطرد ومقاسه", target: "حتى 25 كجم، و60 × 60 × 60 سم", note: "ما زاد عن ذلك يُناقش قبل الشحن" },
+  { metric: "توثيق الاستلام", target: "صورة لحالة الطرد", note: "قبل بدء الرحلة" },
+  { metric: "إثبات التسليم", target: "صورة أو توقيع", note: "حسب الإجراء المتفق عليه" },
+  { metric: "التأخير أو الضرر", target: "إبلاغ المتجر مع السبب", note: "والتعويض حسب الاتفاقية" },
 ];
 
 export default function SlaPage() {
@@ -28,9 +28,9 @@ export default function SlaPage() {
     <main>
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Service Level Agreement"
-          title="نموذج SLA تشغيلي للتوصيل المبرّد آخر ميل"
-          description="يعرض هذا النموذج كيف يمكن تحويل الخدمة إلى مؤشرات قابلة للقياس في العقود المؤسسية، مع ضبط القيم النهائية حسب القطاع والمنطقة وحجم الطلبات."
+          eyebrow="مستوى الخدمة"
+          title="مستوى الخدمة في توصيل طلبات المتاجر"
+          description="هذه حدود الخدمة المعتادة داخل الرياض. ما يخص متجرك من مواعيد استلام أو مناولة خاصة يُكتب في الاتفاقية."
         />
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {slaHighlights.map((item, index) => {
@@ -53,21 +53,21 @@ export default function SlaPage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="overflow-hidden rounded-lg border bg-background shadow-sm">
             <div className="grid grid-cols-3 bg-primary px-4 py-3 text-sm font-bold text-primary-foreground">
-              <span>المؤشر</span>
-              <span>المستهدف</span>
-              <span>المالك</span>
+              <span>البند</span>
+              <span>ما نقدمه</span>
+              <span>ملاحظة</span>
             </div>
             {slaTable.map((row) => (
               <div key={row.metric} className="grid grid-cols-3 gap-3 border-t px-4 py-4 text-sm">
                 <span className="font-semibold text-primary">{row.metric}</span>
                 <span className="text-muted-foreground">{row.target}</span>
-                <span className="text-muted-foreground">{row.owner}</span>
+                <span className="text-muted-foreground">{row.note}</span>
               </div>
             ))}
           </div>
           <div className="mt-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-950">
             <AlertTriangle className="mt-1 h-5 w-5" />
-            <p>الأرقام هنا نموذج تشغيلي قابل للتعاقد وليست ادعاء أداء تاريخي. يتم تثبيت SLA النهائي بعد دراسة المسارات والسعات.</p>
+            <p>هذه حدود تشغيل متفق عليها وليست إحصاء أداء سابق. النص الملزم هو المكتوب في اتفاقية متجرك.</p>
           </div>
           <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
             <Link href="/quote">اطلب عرض سعر</Link>

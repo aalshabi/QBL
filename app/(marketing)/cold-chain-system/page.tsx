@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://qbl.sa/cold-chain-system" },
   openGraph: {
     images: [OG_IMAGE],
-    title: "نظام التوصيل المبرّد | QBL",
+    title: "نظام التوصيل المبرّد | قدّام بابك",
     description: "تشغيل واضح للسلسلة الباردة: طلبات، حرارة، تخزين، إرسال، إثبات تسليم.",
     url: "https://qbl.sa/cold-chain-system",
     type: "website",
@@ -55,7 +55,7 @@ const PILLARS: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: Warehouse,
     title: "تخزين مبرّد منظم",
-    desc: "فصل بين المجمد، المبرد، والحساس للحرارة مع منطق إدخال وإخراج واضح.",
+    desc: "فصل بين المناطق الحرارية داخل المستودع مع منطق إدخال وإخراج واضح.",
   },
   {
     icon: FileCheck,

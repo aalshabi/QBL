@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { PRIVATE_PATH_PREFIXES, PUBLIC_ROUTES, absoluteUrl, pageMetadata } from "@/lib/seo";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { HOME_LANGUAGES, PRIVATE_PATH_PREFIXES, PUBLIC_ROUTES, absoluteUrl, pageMetadata } from "@/lib/seo";
 import {
   beautyShieldSchema,
   companyProfileSchema,
@@ -40,7 +42,13 @@ test("كل صفحة عامة تُصدّر metadata خاصة بها", () => {
     "/services": "app/(marketing)/services/page.tsx",
     "/services/beauty-shield": "app/(marketing)/services/beauty-shield/page.tsx",
     "/cold-chain-system": "app/(marketing)/cold-chain-system/page.tsx",
+    "/services/store-delivery": "app/(marketing)/services/store-delivery/page.tsx",
+    "/services/chilled-delivery": "app/(marketing)/services/chilled-delivery/page.tsx",
+    "/services/zid-delivery": "app/(marketing)/services/zid-delivery/page.tsx",
+    "/services/store-development": "app/(marketing)/services/store-development/page.tsx",
+    "/faq": "app/(marketing)/faq/page.tsx",
     "/sectors": "app/(marketing)/sectors/page.tsx",
+    "/sectors/sweets": "app/(marketing)/sectors/sweets/page.tsx",
     "/quote": "app/(marketing)/quote/page.tsx",
     "/contact": "app/(marketing)/contact/page.tsx",
     "/about-company": "app/(marketing)/company-profile/page.tsx",
@@ -50,7 +58,7 @@ test("كل صفحة عامة تُصدّر metadata خاصة بها", () => {
     "/sla": "app/(marketing)/sla/page.tsx",
     "/case-studies": "app/(marketing)/case-studies/page.tsx",
     "/en": "app/(marketing)/en/page.tsx",
-    // صفحة التتبع مكوّن عميل، فالـ layout يحمل الميتا عنها.
+    // الـ layout وحده يحمل ميتا التتبع.
     "/track": "app/(marketing)/track/layout.tsx",
   };
   for (const [route, file] of Object.entries(files)) {
@@ -112,4 +120,37 @@ test("ترويسات الأمان لا تكسر الخريطة ولا تتبع �
   // بمتغيّر بيئة بلا تعديل كود، و/track تقريرياً حتى تُفحص الخريطة بمفتاح الإنتاج.
   assert.match(source, /CSP_MODE === "report-only"/, "يجب أن يبقى مخرج تراجع بمتغيّر بيئة");
   assert.match(source, /Content-Security-Policy-Report-Only/, "/track يجب أن يبقى تقريرياً");
+});
+
+/**
+ * قاعدة robots بادئة لا مطابقة تامة: "/t" كانت تحجب /track، وهي معلنة في خريطة
+ * الموقع. الفحص على ما يقرؤه الزاحف فعلاً، لا على نص الملف.
+ */
+test("robots لا يحجب أي صفحة معلنة في خريطة الموقع", () => {
+  const { rules } = robots();
+  const disallow = [rules].flat().flatMap((rule) => [rule.disallow ?? []].flat());
+  const blocked = PUBLIC_ROUTES.flatMap(({ path }) =>
+    disallow.filter((rule) => path.startsWith(rule)).map((rule) => `${path} ← ${rule}`),
+  );
+  assert.deepEqual(blocked, []);
+});
+
+test("ترويسة noindex تخص روابط التتبع الموقّعة لا صفحة التتبع العامة", () => {
+  const source = read("next.config.ts");
+  assert.ok(source.includes('source: "/track/:token+"'), "روابط التتبع الموقّعة بلا noindex");
+  assert.ok(!source.includes('source: "/track/:token*"'), "النجمة تطابق /track نفسها");
+});
+
+test("الرئيسية و /en تتبادلان hreflang، وبقية الصفحات لا تدّعي ترجمة", () => {
+  const withLanguages = pageMetadata({ title: "ع", description: "و", path: "/", languages: HOME_LANGUAGES });
+  assert.deepEqual(withLanguages.alternates?.languages, HOME_LANGUAGES);
+  assert.equal(pageMetadata({ title: "ع", description: "و", path: "/quote" }).alternates?.languages, undefined);
+  for (const file of ["app/page.tsx", "app/(marketing)/en/page.tsx"]) {
+    assert.match(read(file), /languages: HOME_LANGUAGES/, `${file} بلا hreflang`);
+  }
+});
+
+test("خريطة الموقع لا تعلن وقت البناء تاريخاً للتعديل", () => {
+  const home = sitemap().find((entry) => entry.url === "https://qbl.sa/");
+  assert.match(String(home?.lastModified), /^\d{4}-\d{2}-\d{2}$/);
 });

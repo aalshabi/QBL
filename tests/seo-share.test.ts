@@ -117,3 +117,26 @@ test("وصف صفحة القطاعات يذكر القطاعات المخدوم�
     assert.ok(source.includes(sector), `وصف الصفحة لا يذكر ${sector}`);
   }
 });
+
+/**
+ * قالب الجذر يلحق «| قدّام بابك» بكل عنوان. صفحة تكتب الاسم بنفسها تظهر في نتيجة
+ * البحث باسمين، وهو ما كان يحدث في الخدمات وعرض السعر والتتبع.
+ */
+test("عنوان الصفحة ووصفها فريدان وبطول مناسب وبلا اسم مكرر", () => {
+  const pages = collectTsx("app/(marketing)").filter((file) => /(page|layout)\.tsx$/.test(file));
+  const seen = new Map<string, string>();
+  for (const file of pages) {
+    const source = read(file);
+    if (!source.includes("pageMetadata({") || /noIndex: true/.test(source) || file.includes("/en/")) continue;
+    const block = source.slice(source.indexOf("pageMetadata({"));
+    const title = block.match(/title:\s*"([^"]+)"/)?.[1] ?? "";
+    const description = block.match(/description:\s*"([^"]+)"/)?.[1] ?? "";
+    assert.ok(title, `${file}: بلا عنوان`);
+    assert.ok(!/QBL|قدّ?ام بابك/.test(title), `${file}: الاسم مكرر في العنوان`);
+    assert.ok(title.length <= 55, `${file}: العنوان ${title.length} حرفاً قبل إضافة الاسم`);
+    assert.ok(description.length >= 90 && description.length <= 165, `${file}: الوصف ${description.length} حرفاً`);
+    assert.ok(!seen.has(title), `${file}: عنوان مكرر مع ${seen.get(title)}`);
+    seen.set(title, file);
+  }
+  assert.ok(seen.size >= 18, `فُحصت ${seen.size} صفحة فقط`);
+});

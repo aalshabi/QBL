@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "قدام بابك للخدمات اللوجستية",
     short_name: "QBL",
-    description: "توصيل مبرّد آخر ميل للشركات في الرياض مع تتبع مباشر وكود استلام.",
+    description: "توصيل طلبات المتاجر داخل الرياض، مبرّد وجاف، مع تتبع وإثبات تسليم.",
     start_url: "/",
     scope: "/",
     display: "standalone",

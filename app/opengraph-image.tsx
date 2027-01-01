@@ -43,7 +43,7 @@ function ArabicLine({ text, style }: { text: string; style: Record<string, unkno
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "QBL — قدام بابك للخدمات اللوجستية";
+export const alt = "قدّام بابك للخدمات اللوجستية — توصيل طلبات المتاجر داخل الرياض";
 
 export default async function OpengraphImage() {
   const [bold, regular] = await Promise.all([
@@ -80,13 +80,13 @@ export default async function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <ArabicLine text="قدام بابك" style={{ fontSize: 72, fontWeight: 700, color: "#FFFFFF" }} />
+          <ArabicLine text="قدّام بابك" style={{ fontSize: 72, fontWeight: 700, color: "#FFFFFF" }} />
           <ArabicLine text="للخدمات اللوجستية" style={{ fontSize: 38, color: "rgba(255,255,255,0.82)" }} />
-          <ArabicLine text="توصيل مبرّد آخر ميل داخل الرياض" style={{ fontSize: 36, color: "#3FCBD6" }} />
+          <ArabicLine text="توصيل طلبات المتاجر داخل الرياض" style={{ fontSize: 36, color: "#3FCBD6" }} />
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <ArabicLine text="تتبع الطلب وإثبات التسليم" style={{ fontSize: 28, color: "rgba(255,255,255,0.72)" }} />
+          <ArabicLine text="مبرّد وجاف · تتبع وإثبات تسليم" style={{ fontSize: 28, color: "rgba(255,255,255,0.72)" }} />
           <div style={{ display: "flex", fontSize: 32, color: "#FFFFFF", letterSpacing: 1}}>qbl.sa</div>
         </div>
 

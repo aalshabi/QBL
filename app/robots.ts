@@ -17,7 +17,8 @@ export default function robots(): MetadataRoute.Robots {
           "/ops",
           "/courier",
           "/team",
-          "/t",
+          // لا تُضف "/t" هنا: القاعدة بادئة لا مطابقة تامة، فكانت تحجب /track العامة
+          // وهي في خريطة الموقع. اختصار /t يحمل noindex في صفحته ويحوّل إلى /team.
           "/track/",
           "/login",
           "/offline",
