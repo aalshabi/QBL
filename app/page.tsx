@@ -148,7 +148,11 @@ export default function Home() {
               <Card key={service.title} className="rounded-lg transition-shadow hover:shadow-md">
                 <CardContent className="p-5">
                   <div className="flex h-11 w-11 items-center justify-center rounded-md bg-accent/10 text-accent">
-                    <Snowflake className="h-5 w-5" aria-hidden="true" />
+                    {service.href === "/services/chilled-delivery" ? (
+                      <Snowflake className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Truck className="h-5 w-5" aria-hidden="true" />
+                    )}
                   </div>
                   <h3 className="mt-4 text-base font-bold text-primary">{service.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{service.description}</p>
