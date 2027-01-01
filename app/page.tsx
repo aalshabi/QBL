@@ -226,7 +226,7 @@ export default function Home() {
               </li>
             ))}
             <li className="py-5 leading-8 text-slatebrand">
-              ونطوّر متجرك الإلكتروني أو ننشئه دون مقابل إذا تعاقدت معنا على التوصيل.{" "}
+              ونطوّر متجرك الإلكتروني أو ننشئه مجاناً إذا تعاقدت معنا على التوصيل.{" "}
               <Link href="/services/store-development" className="font-bold text-primary underline underline-offset-4">
                 شروط المبادرة
               </Link>
