@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { contactSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
-  title: "رقم قدّام بابك وعنوانها في الرياض",
+  title: "رقم التواصل والعنوان في الرياض",
   description:
     "تواصل مع شركة قدّام بابك للخدمات اللوجستية في الرياض: جوال المبيعات وواتساب، والبريد، والعنوان. أرسل نوع منتجك وموقع الاستلام ونرد عليك بعرض سعر.",
   path: "/contact",
@@ -26,7 +26,7 @@ export default function ContactPage() {
   return (
       <>
         <JsonLd data={contactSchema} />
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <p className="font-bold text-accent">التواصل</p>
         <h1 className="mt-3 text-4xl font-bold text-primary">تواصل مع قدّام بابك في الرياض</h1>
         <div className="mt-8 grid gap-4 md:grid-cols-2">

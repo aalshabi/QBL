@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { companyProfileSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
-  title: "الملف التعريفي لشركة قدّام بابك",
+  title: "الملف التعريفي للشركة",
   description:
     "الملف التعريفي لشركة قدّام بابك للخدمات اللوجستية: توصيل طلبات المتاجر داخل الرياض، الخدمات، العنوان، والسجل التجاري 1010985560. للطباعة والمشاركة.",
   path: "/company-profile",

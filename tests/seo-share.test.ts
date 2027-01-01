@@ -132,7 +132,7 @@ test("عنوان الصفحة ووصفها فريدان وبطول مناسب و
     const title = block.match(/title:\s*"([^"]+)"/)?.[1] ?? "";
     const description = block.match(/description:\s*"([^"]+)"/)?.[1] ?? "";
     assert.ok(title, `${file}: بلا عنوان`);
-    assert.ok(!/\|\s*(QBL|قدّ?ام بابك)/.test(title), `${file}: الاسم مكرر في العنوان`);
+    assert.ok(!/QBL|قدّ?ام بابك/.test(title), `${file}: الاسم مكرر في العنوان`);
     assert.ok(title.length <= 55, `${file}: العنوان ${title.length} حرفاً قبل إضافة الاسم`);
     assert.ok(description.length >= 90 && description.length <= 165, `${file}: الوصف ${description.length} حرفاً`);
     assert.ok(!seen.has(title), `${file}: عنوان مكرر مع ${seen.get(title)}`);
