@@ -32,6 +32,16 @@ These rows supersede the ones above. The evidence is the owner's own statement, 
 | Storage and order preparation | Ready | Through partners only |
 | Store creation or development at no charge | Ready | Only for stores that sign a delivery agreement; the platform subscription is not included |
 
+### Waiting for the owner's decision on the public site (2027-01-01)
+
+Approved for offers and profile files, not yet for `qbl.sa`. Each has a switch in `lib/landing.ts`, off by default.
+
+| Block | Switch | Evidence |
+|---|---|---|
+| First 10 orders delivered free, new stores, once, on the contract's terms | `trialOffer` | Owner, 2026-12-18 and 2026-12-30 |
+| More than 8,000 delivered shipments, July to December 2026 | `deliveredCount` | LogesTechs, 8,338 delivered |
+| Client names and logos: أي مكان، تصل، دخوني | `clients` | Owner, 2026-12-31, for the profile files; the companies were not asked |
+
 ## Publication rule
 
 A capability may move to **Ready** only when its owner, acceptance criteria, environment, evidence URL or test ID, and review date are recorded. `Pilot`, `Planned`, and `Unknown` claims must be qualified exactly as shown above or omitted.

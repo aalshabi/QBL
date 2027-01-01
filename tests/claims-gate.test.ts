@@ -31,6 +31,7 @@ const CUSTOMER_FACING = [
   "lib/site.ts",
   "lib/contact.ts",
   "lib/faq.ts",
+  "lib/landing.ts",
   "lib/structured-data.ts",
   ...collect("components/marketing"),
 ];

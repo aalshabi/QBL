@@ -119,3 +119,21 @@ test("أي عنصر لاتيني خالص في القائمة موسوم لخط 
 test("مصدر تنقل واحد — لا قائمة ثانية تناقض المعروضة", () => {
   assert.ok(!read("lib/site.ts").includes("NAV_ITEMS"), "عادت قائمة تنقل ثانية غير مستخدمة");
 });
+
+/**
+ * الرئيسية صفحة هبوط: النموذج فيها لا خلف رابط، وواتساب مخرج ثانٍ بالرقم المعتمد.
+ * كان الطلب يحتاج انتقالاً إلى /quote، ولم يكن في الرئيسية كلها رابط واتساب.
+ */
+test("الرئيسية تحمل نموذج الطلب نفسه ومرساة تصل إليه كل أزرارها", () => {
+  const source = read("app/page.tsx");
+  assert.match(source, /<QuoteForm short \/>/);
+  assert.match(source, /id="quote"/);
+  for (const file of ["app/page.tsx", "components/marketing/landing-header.tsx", "components/marketing/landing-sticky-bar.tsx"]) {
+    assert.match(read(file), /href="#quote"/, `${file} بلا رابط إلى النموذج`);
+  }
+  assert.match(source, /whatsappLink\(LANDING_WHATSAPP_MESSAGE\)/, "الرئيسية بلا واتساب");
+});
+
+test("من يدخل الرئيسية ليتتبع شحنته يجد الرابط في رأسها", () => {
+  assert.match(read("components/marketing/landing-header.tsx"), /href="\/track"/);
+});

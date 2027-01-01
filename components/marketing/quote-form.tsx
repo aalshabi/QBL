@@ -1,14 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
+import { startTransition, useActionState } from "react";
+import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { submitLead, type LeadResult } from "@/lib/actions";
+import { whatsappLink } from "@/lib/contact";
 // من lib/lead-options لا lib/lead-schema: هذا مكوّن عميل، والثاني يبني مخطط
 // zod في أعلى الوحدة فيجرّ مشغّله كاملاً إلى حزمة /quote بلا أن ينفّذه المتصفح.
 import {
   COVERAGE_AREA_OPTIONS,
   DAILY_VOLUME_OPTIONS,
   PLATFORM_OPTIONS,
+  choiceLabel,
   type ChoiceOption,
   type QualificationField,
 } from "@/lib/lead-options";
@@ -17,10 +19,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-const INITIAL: LeadResult = { ok: false };
+type FormState = LeadResult & { whatsapp?: string };
 
-async function action(_prev: LeadResult, formData: FormData): Promise<LeadResult> {
-  return submitLead(formData);
+const INITIAL: FormState = { ok: false };
+
+/**
+ * نسخة الطلب على واتساب. الطلب المحفوظ يظهر في لوحة الإدارة، وبريد التنبيه يحتاج
+ * مزوّداً لم يُهيّأ بعد؛ فالرسالة هي ما يصل إلى جوال المبيعات في لحظتها، وهي أيضاً
+ * المخرج الوحيد للزائر إذا تعذر الحفظ. البريد والجوال لا يُكرَّران فيها.
+ */
+function whatsappCopy(formData: FormData): string {
+  const value = (key: string) => String(formData.get(key) ?? "").trim();
+  const volume = choiceLabel(DAILY_VOLUME_OPTIONS, value("dailyVolume"));
+  return whatsappLink(
+    [
+      "السلام عليكم، أرغب بعرض سعر لتوصيل طلبات متجري داخل الرياض (من نموذج qbl.sa).",
+      `الاسم: ${value("name")}`,
+      `المتجر: ${value("company")}`,
+      volume && `عدد الطلبات: ${volume}`,
+      value("message") && `التفاصيل: ${value("message")}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+}
+
+async function action(_prev: FormState, formData: FormData): Promise<FormState> {
+  const whatsapp = whatsappCopy(formData);
+  try {
+    return { ...(await submitLead(formData)), whatsapp };
+  } catch {
+    // انقطاع الشبكة يرمي هنا، وبلا التقاطه تسقط الصفحة كلها ومعها ما كتبه الزائر.
+    return { ok: false, error: "تعذر الاتصال، حاول مرة أخرى.", whatsapp };
+  }
 }
 
 /**
@@ -49,7 +80,7 @@ function ChoiceField({
         id={id}
         name={id}
         defaultValue=""
-        className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <option value="">اختر…</option>
         {options.map((option) => (
@@ -62,67 +93,125 @@ function ChoiceField({
   );
 }
 
-export function QuoteForm() {
+/**
+ * `short` لصفحة الهبوط: الحقول الإلزامية الأربعة، وعدد الطلبات، وسطر للمنتج وحي
+ * الاستلام. المنصة والنطاق يبقيان في /quote، ويُستدركان في أول مكالمة.
+ */
+export function QuoteForm({ short = false }: { short?: boolean }) {
   const [state, formAction, pending] = useActionState(action, INITIAL);
 
   if (state.ok) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-accent/30 bg-frost-50 p-5">
-        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
-        <div>
-          <p className="font-bold text-primary">تم استلام طلبك</p>
-          <p className="mt-1 text-sm leading-6 text-slatebrand">
-            وصلنا طلب دراسة التشغيل، وسيتواصل فريقنا معك قريباً على البيانات التي أدخلتها.
-          </p>
+      <div role="status" className="rounded-lg border border-accent/30 bg-frost-50 p-5">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+          <div>
+            <p className="font-bold text-primary">حفظنا طلبك</p>
+            <p className="mt-1 text-sm leading-6 text-slatebrand">
+              أرسل نسخة منه على واتساب ليصل إلى المبيعات الآن. الرسالة مكتوبة، ويبقى أن تضغط إرسال.
+            </p>
+          </div>
         </div>
+        <Button asChild className="mt-4 h-12 w-full bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+          <a href={state.whatsapp} target="_blank" rel="noopener">
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            أرسل نسخة على واتساب
+          </a>
+        </Button>
       </div>
     );
   }
 
   return (
-    <form action={formAction} className="grid gap-5">
-      <div className="grid gap-2">
-        <Label htmlFor="name">اسم المسؤول</Label>
-        <Input id="name" name="name" placeholder="مثال: مدير العمليات أو المشتريات" required />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="company">اسم الشركة</Label>
-        <Input id="company" name="company" placeholder="اسم الشركة أو العلامة التجارية" required />
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+    <form
+      action={formAction}
+      // React يفرّغ الحقول بعد كل action ولو رجع بخطأ، فيعيد الزائر كتابة كل شيء
+      // بسبب رقم ناقص. الإرسال اليدوي يُبقي ما كتبه.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className={short ? "grid gap-4" : "grid gap-5"}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="email">البريد الرسمي</Label>
-          <Input id="email" name="email" type="email" placeholder="name@company.com" required />
+          <Label htmlFor="name">{short ? "اسمك" : "اسم المسؤول"}</Label>
+          <Input id="name" name="name" autoComplete="name" minLength={2} maxLength={120} required className="h-11" />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="phone">رقم التواصل</Label>
-          <Input id="phone" name="phone" placeholder="05xxxxxxxx" required />
+          <Label htmlFor="company">{short ? "اسم المتجر" : "اسم الشركة أو المتجر"}</Label>
+          <Input id="company" name="company" autoComplete="organization" minLength={2} maxLength={160} required className="h-11" />
         </div>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <ChoiceField id="dailyVolume" label="حجم الطلبات المتوقع" options={DAILY_VOLUME_OPTIONS} />
-        <ChoiceField id="platform" label="منصة متجرك" options={PLATFORM_OPTIONS} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label htmlFor="phone">الجوال</Label>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            minLength={8}
+            placeholder="05xxxxxxxx"
+            required
+            className="h-11 text-start"
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="email">البريد الإلكتروني</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            placeholder="name@company.com"
+            required
+            className="h-11 text-start"
+          />
+        </div>
       </div>
-      <ChoiceField id="coverageArea" label="نطاق التغطية المطلوب" options={COVERAGE_AREA_OPTIONS} />
+      <ChoiceField id="dailyVolume" label="عدد الطلبات المتوقع" options={DAILY_VOLUME_OPTIONS} />
+      {short ? null : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ChoiceField id="platform" label="منصة متجرك" options={PLATFORM_OPTIONS} />
+          <ChoiceField id="coverageArea" label="نطاق التغطية المطلوب" options={COVERAGE_AREA_OPTIONS} />
+        </div>
+      )}
       <div className="grid gap-2">
         <Label htmlFor="message">
-          ما الذي تحتاجه شركتك؟ <span className="font-normal text-muted-foreground">(اختياري)</span>
+          {short ? "المنتج وحي الاستلام" : "ما الذي تحتاجه شركتك؟"}{" "}
+          <span className="font-normal text-muted-foreground">(اختياري)</span>
         </Label>
         <Textarea
           id="message"
           name="message"
-          rows={6}
-          placeholder="مثال: متجر عطور، 20 طلباً يومياً داخل الرياض، الاستلام من حي السلي، نحتاج توصيلاً مبرّداً في الصيف."
+          rows={short ? 2 : 6}
+          maxLength={2000}
+          placeholder={
+            short
+              ? "مثال: عطور، الاستلام من حي السلي"
+              : "مثال: متجر عطور، 20 طلباً يومياً داخل الرياض، الاستلام من حي السلي، نحتاج توصيلاً مبرّداً في الصيف."
+          }
         />
       </div>
       {state.error && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {state.error}
-        </p>
+        <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm leading-6 text-destructive">
+          {state.error}{" "}
+          <a href={state.whatsapp} target="_blank" rel="noopener" className="font-bold underline underline-offset-4">
+            أو أرسله على واتساب
+          </a>
+        </div>
       )}
-      <Button disabled={pending} className="bg-accent text-accent-foreground hover:bg-accent/90">
-        <Send className="h-4 w-4" />
-        أرسل طلب عرض السعر
+      <Button
+        type="submit"
+        disabled={pending}
+        className="h-12 bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90"
+      >
+        <Send className="h-4 w-4" aria-hidden="true" />
+        {pending ? "نرسل طلبك…" : "أرسل طلب عرض السعر"}
       </Button>
     </form>
   );
