@@ -41,7 +41,7 @@ export async function saveLead(input: LeadInput): Promise<LeadRecord> {
       createdAt: new Date().toISOString(),
     };
     devLeads.push(record);
-    console.info(`[lead] captured (dev store): ${input.company} — ${input.email}`);
+    console.info(`[lead] captured (dev store): ${record.id}`);
     return record;
   }
 
@@ -52,6 +52,24 @@ export async function saveLead(input: LeadInput): Promise<LeadRecord> {
     status: created.status,
     createdAt: created.createdAt.toISOString(),
   };
+}
+
+/** عدد الطلبات منذ وقت معين، إجمالاً ومن الجوال نفسه. يشمل الطلب المحفوظ للتو. */
+export async function countRecentLeads(
+  phone: string,
+  since: Date,
+): Promise<{ samePhone: number; total: number }> {
+  if (!process.env.DATABASE_URL) {
+    const recent = devLeads.filter((lead) => new Date(lead.createdAt) >= since);
+    return { samePhone: recent.filter((lead) => lead.phone === phone).length, total: recent.length };
+  }
+
+  const createdAt = { gte: since };
+  const [samePhone, total] = await Promise.all([
+    getPrisma().lead.count({ where: { phone, createdAt } }),
+    getPrisma().lead.count({ where: { createdAt } }),
+  ]);
+  return { samePhone, total };
 }
 
 /** قراءة العملاء المحتملين للوحة الإدارة — الأحدث أولاً. */

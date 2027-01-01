@@ -62,3 +62,21 @@ export function choiceDisplay(options: readonly ChoiceOption[], value: string): 
   if (!value) return "—";
   return choiceLabel(options, value) || `قيمة غير معروفة: ${value}`;
 }
+
+/** الصفحة التي أُرسل منها الطلب، للتنبيه وحده؛ لا عمود لها في القاعدة. */
+const LEAD_SOURCES = {
+  home: "الصفحة الرئيسية",
+  quote: "صفحة عرض السعر",
+  unknown: "غير معروفة",
+} as const;
+
+export type LeadSource = keyof typeof LEAD_SOURCES;
+
+/** القيمة قادمة من المتصفح، فلا يُقبل منها إلا المعروف. */
+export function parseLeadSource(value: unknown): LeadSource {
+  return value === "home" || value === "quote" ? value : "unknown";
+}
+
+export function leadSourceLabel(source: LeadSource): string {
+  return LEAD_SOURCES[source];
+}

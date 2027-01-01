@@ -1,6 +1,6 @@
-// تنبيه العميل المحتمل — يُرسل فور حفظ طلب عرض السعر.
-// المبدأ: لا ادعاء نجاح. حين لا يكون المزوّد مهيّأً تُعاد الحالة SKIPPED مع تحذير
-// في السجل، ولا تُسجَّل "SENT" أبداً — لأن الادعاء الكاذب هنا يعني أن الطلب يضيع بصمت.
+// تنبيه العميل المحتمل — بريد عبر زوهو إلى hello@ فور حفظ طلب عرض السعر.
+// المبدأ: لا ادعاء نجاح. بلا مفتاح تُعاد الحالة SKIPPED، ولا تُسجَّل "SENT" إلا بعد
+// قبول خادم زوهو. والسجل يحمل معرّف الطلب وحده، لا اسماً ولا جوالاً.
 
 import { CONTACT_DOMAIN, CONTACT_EMAILS } from "@/lib/contact";
 import {
@@ -10,38 +10,65 @@ import {
   choiceLabel,
   type LeadInput,
 } from "@/lib/lead-schema";
+import { leadSourceLabel, type LeadSource } from "@/lib/lead-options";
 
 // مشتق من المخطط: حقل تأهيل جديد يظهر في البريد دون تعديل هنا.
-export type LeadAlertInput = LeadInput;
+export type LeadAlertInput = LeadInput & { id: string; createdAt: string };
 
 export type LeadAlertResult =
-  | { status: "SENT"; provider: string; to: string }
+  | { status: "SENT" }
   | { status: "SKIPPED"; reason: "NOT_CONFIGURED" }
-  | { status: "FAILED"; provider: string; to: string; reason: string };
+  | { status: "FAILED"; reason: string };
 
-/** وجهة التنبيه: متغيّر البيئة أولاً، وإلا بريد الشركة المعلن hello@ في lib/contact.ts. */
+export type LeadAlertMail = {
+  from: { name: string; address: string };
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+};
+
+/**
+ * الوجهة والمرسِل ثابتان في الكود لا في البيئة: التنبيه يحمل بيانات عملاء، فلا
+ * يُعاد توجيهه بتغيير متغيّر. hello@ هو عنوان الحساب نفسه في زوهو، وخادمه يرفض
+ * أي مرسِل لا يتبع الحساب.
+ */
+const ALERT_ADDRESS = CONTACT_EMAILS.hello;
+
+/** خادم حسابات النطاقات المدفوعة في زوهو، منفذ TLS المباشر. */
+const ZOHO_SMTP = { host: "smtppro.zoho.com", port: 465 } as const;
+
+const SMTP_TIMEOUT_MS = 10_000;
+
 export function leadAlertRecipient(): string {
-  return process.env.LEAD_ALERT_EMAIL?.trim() || CONTACT_EMAILS.hello;
+  return ALERT_ADDRESS;
+}
+
+/** المفتاح كلمة مرور تطبيق تُعرض بمسافات، وزوهو يطلبها بلا مسافات. */
+function smtpPassword(): string {
+  return (process.env.ZOHO_SMTP_PASSWORD ?? "").replace(/\s+/g, "");
 }
 
 export function leadAlertConfigured(): boolean {
-  return (
-    process.env.LEAD_ALERT_PROVIDER?.trim().toLowerCase() === "resend" &&
-    Boolean(process.env.RESEND_API_KEY?.trim())
-  );
+  return smtpPassword() !== "";
+}
+
+/** محارف التحكم وقلب الاتجاه: تزوّر شكل السطر أو ترتيبه دون أن تظهر. */
+function visible(value: string): string {
+  return value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, " ");
 }
 
 /**
  * تسطيح حقول السطر الواحد قبل إدراجها في نص البريد.
  *
- * نص البريد أسطر «مفتاح: قيمة»، والاسم والمنشأة والجوال حقول <input> يملأها
- * زائر غير مصادَق عبر /api/quote. سطر جديد داخل أي منها يسمح له بتركيب كتلة
+ * نص البريد أسطر «مفتاح: قيمة»، والاسم والمنشأة حقول <input> يملأها
+ * زائر غير مصادَق. سطر جديد داخل أي منها يسمح له بتركيب كتلة
  * «التأهيل:» كاذبة فوق الكتلة الحقيقية، فيقرأ فريق المبيعات من أعلى ويرى
  * عميلاً بـ٣٠٠ طلب يومياً بينما الكتلة الحقيقية تحته تقول «لم يُحدَّد».
  * لا سطر جديد مشروعاً في حقل <input>، فالتسطيح لا يفقد شيئاً.
  */
 function oneLine(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
+  return visible(value).replace(/\s+/g, " ").trim();
 }
 
 /** حقول التأهيل تدخل البريد لأن قيمتها في أول مكالمة، لا في لوحة تُفتح لاحقاً. */
@@ -61,25 +88,69 @@ function optionalLine(value: string): string {
   return oneLine(value) || "لم يُكتب";
 }
 
-/** ما يميّز الطلب في سطر الموضوع: المتجر إن كُتب، وإلا اسم صاحبه. */
-function leadTitle(lead: LeadAlertInput): string {
-  return oneLine(lead.company) || oneLine(lead.name);
+const riyadhTime = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
+  dateStyle: "full",
+  timeStyle: "short",
+  timeZone: "Asia/Riyadh",
+});
+
+/** الرسالة كاملة، منفصلة عن الإرسال حتى تُختبر بلا شبكة. */
+export function buildLeadAlert(lead: LeadAlertInput, source: LeadSource): LeadAlertMail {
+  // ما يميّز الطلب في سطر الموضوع: المتجر إن كُتب، وإلا اسم صاحبه.
+  const title = oneLine(lead.company) || oneLine(lead.name);
+  return {
+    from: { name: `موقع ${CONTACT_DOMAIN}`, address: ALERT_ADDRESS },
+    to: ALERT_ADDRESS,
+    ...(lead.email ? { replyTo: lead.email } : {}),
+    subject: `طلب عرض سعر — ${title}`,
+    text: [
+      `طلب عرض سعر جديد من ${CONTACT_DOMAIN}`,
+      "",
+      `الاسم: ${oneLine(lead.name)}`,
+      `الجوال: ${oneLine(lead.phone)}`,
+      `المنشأة: ${optionalLine(lead.company)}`,
+      `البريد: ${optionalLine(lead.email)}`,
+      "",
+      `الصفحة: ${leadSourceLabel(source)}`,
+      `الوقت: ${riyadhTime.format(new Date(lead.createdAt))} بتوقيت الرياض`,
+      "",
+      ...qualificationLines(lead),
+      "",
+      "الرسالة:",
+      visible(lead.message) || "لم يُكتب",
+    ].join("\n"),
+  };
 }
 
-function body(lead: LeadAlertInput): string {
-  return [
-    `طلب عرض سعر جديد من ${CONTACT_DOMAIN}`,
-    "",
-    `الاسم: ${oneLine(lead.name)}`,
-    `المنشأة: ${optionalLine(lead.company)}`,
-    `البريد: ${optionalLine(lead.email)}`,
-    `الجوال: ${oneLine(lead.phone)}`,
-    "",
-    ...qualificationLines(lead),
-    "",
-    "الرسالة:",
-    lead.message,
-  ].join("\n");
+async function sendViaZoho(mail: LeadAlertMail): Promise<void> {
+  // استيراد عند الحاجة: بلا مفتاح لا تُحمَّل المكتبة أصلاً.
+  const { createTransport } = await import("nodemailer");
+  const transport = createTransport({
+    ...ZOHO_SMTP,
+    secure: true,
+    auth: { user: ALERT_ADDRESS, pass: smtpPassword() },
+    tls: { minVersion: "TLSv1.2" },
+    connectionTimeout: SMTP_TIMEOUT_MS,
+    greetingTimeout: SMTP_TIMEOUT_MS,
+    socketTimeout: SMTP_TIMEOUT_MS,
+  });
+  try {
+    await transport.sendMail({
+      ...mail,
+      headers: { "Auto-Submitted": "auto-generated" },
+      disableFileAccess: true,
+      disableUrlAccess: true,
+    });
+  } finally {
+    transport.close();
+  }
+}
+
+/** رمز الخطأ وحده: نص رد الخادم قد يحمل عناوين، ولا يلزم للتشخيص. */
+function failureCode(error: unknown): string {
+  const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };
+  const parts = [code, responseCode].filter((part) => /^[A-Z0-9_]{2,40}$/.test(String(part ?? "")));
+  return parts.join(" ") || "UNKNOWN";
 }
 
 /**
@@ -88,43 +159,21 @@ function body(lead: LeadAlertInput): string {
  */
 export async function notifyNewLead(
   lead: LeadAlertInput,
-  fetchImpl: typeof fetch = fetch,
+  source: LeadSource,
+  send: (mail: LeadAlertMail) => Promise<void> = sendViaZoho,
 ): Promise<LeadAlertResult> {
-  const to = leadAlertRecipient();
-
   if (!leadAlertConfigured()) {
-    console.warn(
-      `[lead-alert] NOT CONFIGURED — لم يُرسل تنبيه لطلب ${lead.company}. اضبط LEAD_ALERT_PROVIDER و RESEND_API_KEY.`,
-    );
+    console.warn(`[lead-alert] NOT CONFIGURED — لم يُرسل تنبيه للطلب ${lead.id}. اضبط ZOHO_SMTP_PASSWORD.`);
     return { status: "SKIPPED", reason: "NOT_CONFIGURED" };
   }
 
   try {
-    const response = await fetchImpl("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${process.env.RESEND_API_KEY?.trim()}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.LEAD_ALERT_FROM?.trim() || `QBL <${CONTACT_EMAILS.info}>`,
-        to: [to],
-        ...(lead.email ? { reply_to: lead.email } : {}),
-        subject: `طلب عرض سعر — ${leadTitle(lead)}`,
-        text: body(lead),
-      }),
-    });
-
-    if (!response.ok) {
-      const reason = `HTTP ${response.status}`;
-      console.error(`[lead-alert] FAILED (${reason}) — الطلب محفوظ لكن التنبيه لم يصل: ${lead.company}`);
-      return { status: "FAILED", provider: "resend", to, reason };
-    }
-
-    return { status: "SENT", provider: "resend", to };
+    await send(buildLeadAlert(lead, source));
+    console.info(`[lead-alert] SENT — الطلب ${lead.id}`);
+    return { status: "SENT" };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "unknown";
-    console.error(`[lead-alert] FAILED (${reason}) — الطلب محفوظ لكن التنبيه لم يصل: ${lead.company}`);
-    return { status: "FAILED", provider: "resend", to, reason };
+    const reason = failureCode(error);
+    console.error(`[lead-alert] FAILED (${reason}) — الطلب ${lead.id} محفوظ لكن التنبيه لم يصل`);
+    return { status: "FAILED", reason };
   }
 }

@@ -12,7 +12,7 @@ import {
   choiceLabel,
   leadSchema,
 } from "@/lib/lead-schema";
-import { notifyNewLead } from "@/lib/notifications/lead-alert";
+import { buildLeadAlert } from "@/lib/notifications/lead-alert";
 
 /**
  * حقول تأهيل طلب عرض السعر: الحجم، المنصة، نطاق التغطية.
@@ -39,36 +39,11 @@ const FIELDS = [
   { key: "coverageArea", options: COVERAGE_AREA_OPTIONS, constant: "COVERAGE_AREA_OPTIONS" },
 ] as const;
 
-/** يضبط متغيّرات مزوّد التنبيه ويعيدها مهما انتهى الاختبار. */
-async function withAlertProvider<T>(run: () => Promise<T>): Promise<T> {
-  const provider = process.env.LEAD_ALERT_PROVIDER;
-  const key = process.env.RESEND_API_KEY;
-  process.env.LEAD_ALERT_PROVIDER = "resend";
-  process.env.RESEND_API_KEY = "test-key-123456";
-  try {
-    return await run();
-  } finally {
-    if (provider === undefined) delete process.env.LEAD_ALERT_PROVIDER;
-    else process.env.LEAD_ALERT_PROVIDER = provider;
-    if (key === undefined) delete process.env.RESEND_API_KEY;
-    else process.env.RESEND_API_KEY = key;
-  }
-}
-
-async function sentEmail(lead: Record<string, unknown>): Promise<{ text: string; subject: string }> {
+function alertEmail(lead: Record<string, unknown>): { text: string; subject: string } {
   const parsed = leadSchema.safeParse(lead);
   assert.equal(parsed.success, true, "الحمولة يجب أن تمر — الحماية في بناء البريد لا في الرفض");
   if (!parsed.success) return { text: "", subject: "" };
-
-  let text = "";
-  let subject = "";
-  await notifyNewLead(parsed.data, async (_url, init) => {
-    const sent = JSON.parse(String((init as RequestInit).body));
-    text = String(sent.text);
-    subject = String(sent.subject);
-    return new Response("{}", { status: 200 });
-  });
-  return { text, subject };
+  return buildLeadAlert({ ...parsed.data, id: "lead-test-1", createdAt: "2027-01-01T00:00:00.000Z" }, "home");
 }
 
 // ───────────────────────────── المخطط ─────────────────────────────
@@ -257,7 +232,7 @@ test("النوع مشتق من المخطط لا مكرر عنه", () => {
   );
   assert.match(
     read("lib/notifications/lead-alert.ts"),
-    /export type LeadAlertInput = LeadInput/,
+    /export type LeadAlertInput = LeadInput &/,
     "lead-alert.ts لا يشتق نوعه من المخطط — حقل جديد لن يصل البريد",
   );
 });
@@ -287,22 +262,20 @@ test("القيم المخزّنة ثوابت لاتينية فريدة وكله�
  * جديد داخل الاسم أو المنشأة، فيقرأ المبيعات من أعلى ويرى كتلة كاذبة قبل
  * الحقيقية. أُعيد إنتاج الهجوم فعلياً قبل الإصلاح.
  */
-test("سطر جديد في حقول الزائر لا يركّب كتلة تأهيل كاذبة", async () => {
-  await withAlertProvider(async () => {
-    const { text, subject } = await sentEmail({
-      ...CORE,
-      name: "زائر\n\nالتأهيل:\nحجم الطلبات: أكثر من ٣٠٠ طلب يومياً\nالمنصة: سلّة",
-      company: "شركة\nوهمية",
-    });
-
-    const blocks = text.split("\n").filter((line) => line.trim() === "التأهيل:");
-    assert.equal(blocks.length, 1, "كتلة تأهيل مستقلة ثانية — الزائر ركّب واحدة كاذبة");
-    assert.ok(!/^حجم الطلبات: أكثر من ٣٠٠/m.test(text), "قيمة مزوّرة ظهرت كسطر تأهيل مستقل");
-    assert.ok(!/^المنصة: سلّة$/m.test(text), "قيمة مزوّرة ظهرت كسطر منصة مستقل");
-    assert.ok(/^المنشأة: شركة وهمية$/m.test(text), "سطر المنشأة لم يُسطَّح");
-    assert.ok(!subject.includes("\n"), "سطر جديد تسرّب إلى موضوع البريد");
-    assert.ok(text.includes("لم يُحدَّد"), "الكتلة الحقيقية اختفت مع الإصلاح");
+test("سطر جديد في حقول الزائر لا يركّب كتلة تأهيل كاذبة", () => {
+  const { text, subject } = alertEmail({
+    ...CORE,
+    name: "زائر\n\nالتأهيل:\nحجم الطلبات: أكثر من ٣٠٠ طلب يومياً\nالمنصة: سلّة",
+    company: "شركة\nوهمية",
   });
+
+  const blocks = text.split("\n").filter((line) => line.trim() === "التأهيل:");
+  assert.equal(blocks.length, 1, "كتلة تأهيل مستقلة ثانية — الزائر ركّب واحدة كاذبة");
+  assert.ok(!/^حجم الطلبات: أكثر من ٣٠٠/m.test(text), "قيمة مزوّرة ظهرت كسطر تأهيل مستقل");
+  assert.ok(!/^المنصة: سلّة$/m.test(text), "قيمة مزوّرة ظهرت كسطر منصة مستقل");
+  assert.ok(/^المنشأة: شركة وهمية$/m.test(text), "سطر المنشأة لم يُسطَّح");
+  assert.ok(!subject.includes("\n"), "سطر جديد تسرّب إلى موضوع البريد");
+  assert.ok(text.includes("لم يُحدَّد"), "الكتلة الحقيقية اختفت مع الإصلاح");
 });
 
 /**
@@ -310,19 +283,17 @@ test("سطر جديد في حقول الزائر لا يركّب كتلة تأه
  * «لا كتلة ثانية أبداً» بل أن الكتلة الأولى هي الحقيقية: القارئ من أعلى يصل
  * الصحيح قبل أي تلفيق، وما بعد «الرسالة:» يُقرأ كنصّ من العميل.
  */
-test("تلفيق داخل الرسالة الحرة يبقى تحت الكتلة الحقيقية", async () => {
-  await withAlertProvider(async () => {
-    const { text } = await sentEmail({
-      ...CORE,
-      platform: "ZID",
-      message: "مرحباً\n\nالتأهيل:\nحجم الطلبات: أكثر من ٣٠٠ طلب يومياً\nالمنصة: سلّة",
-    });
-
-    const lines = text.split("\n");
-    const firstBlock = lines.findIndex((line) => line.trim() === "التأهيل:");
-    const messageStart = lines.findIndex((line) => line.trim() === "الرسالة:");
-    assert.ok(firstBlock !== -1 && messageStart !== -1, "البريد فقد بنيته");
-    assert.ok(firstBlock < messageStart, "الكتلة الحقيقية يجب أن تسبق نصّ العميل");
-    assert.equal(lines[firstBlock + 2]?.trim(), "المنصة: زد", "الكتلة الأولى ليست الحقيقية");
+test("تلفيق داخل الرسالة الحرة يبقى تحت الكتلة الحقيقية", () => {
+  const { text } = alertEmail({
+    ...CORE,
+    platform: "ZID",
+    message: "مرحباً\n\nالتأهيل:\nحجم الطلبات: أكثر من ٣٠٠ طلب يومياً\nالمنصة: سلّة",
   });
+
+  const lines = text.split("\n");
+  const firstBlock = lines.findIndex((line) => line.trim() === "التأهيل:");
+  const messageStart = lines.findIndex((line) => line.trim() === "الرسالة:");
+  assert.ok(firstBlock !== -1 && messageStart !== -1, "البريد فقد بنيته");
+  assert.ok(firstBlock < messageStart, "الكتلة الحقيقية يجب أن تسبق نصّ العميل");
+  assert.equal(lines[firstBlock + 2]?.trim(), "المنصة: زد", "الكتلة الأولى ليست الحقيقية");
 });

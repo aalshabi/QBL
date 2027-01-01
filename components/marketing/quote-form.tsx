@@ -24,8 +24,8 @@ type FormState = LeadResult & { whatsapp?: string };
 const INITIAL: FormState = { ok: false };
 
 /**
- * نسخة الطلب على واتساب. الطلب المحفوظ يظهر في لوحة الإدارة، وبريد التنبيه يحتاج
- * مزوّداً لم يُهيّأ بعد؛ فالرسالة هي ما يصل إلى جوال المبيعات في لحظتها، وهي أيضاً
+ * نسخة الطلب على واتساب. الطلب المحفوظ يصل بالبريد ويظهر في لوحة الإدارة؛
+ * والرسالة هي ما يصل إلى جوال المبيعات في لحظتها، وهي أيضاً
  * المخرج الوحيد للزائر إذا تعذر الحفظ. البريد والجوال لا يُكرَّران فيها.
  */
 function whatsappCopy(formData: FormData): string {
@@ -158,6 +158,7 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
       }}
       className={short ? "grid gap-4" : "grid gap-5"}
     >
+      <input type="hidden" name="source" value={short ? "home" : "quote"} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="name">{short ? "اسمك" : "اسم المسؤول"}</Label>

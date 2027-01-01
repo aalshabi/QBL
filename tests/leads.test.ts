@@ -1,19 +1,21 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
+import { createTransport } from "nodemailer";
+import { parseLeadSource } from "@/lib/lead-options";
 import {
   LeadStorageUnavailableError,
+  countRecentLeads,
   devLeadCount,
   listLeads,
   resetDevLeads,
   saveLead,
 } from "@/lib/leads";
-import { leadAlertConfigured, leadAlertRecipient, notifyNewLead } from "@/lib/notifications/lead-alert";
+import { buildLeadAlert, leadAlertConfigured, leadAlertRecipient, notifyNewLead } from "@/lib/notifications/lead-alert";
 
 const originalDatabaseUrl = process.env.DATABASE_URL;
 const originalNodeEnv = process.env.NODE_ENV;
-const originalProvider = process.env.LEAD_ALERT_PROVIDER;
-const originalKey = process.env.RESEND_API_KEY;
-const originalTo = process.env.LEAD_ALERT_EMAIL;
+const originalPassword = process.env.ZOHO_SMTP_PASSWORD;
 
 /** NODE_ENV للقراءة فقط في أنواع Node، والاختبار يحتاج تبديلها فعلياً. */
 function setNodeEnv(value: string) {
@@ -33,9 +35,7 @@ function restore(name: string, value: string | undefined) {
 afterEach(() => {
   restore("DATABASE_URL", originalDatabaseUrl);
   setNodeEnv(originalNodeEnv ?? "test");
-  restore("LEAD_ALERT_PROVIDER", originalProvider);
-  restore("RESEND_API_KEY", originalKey);
-  restore("LEAD_ALERT_EMAIL", originalTo);
+  restore("ZOHO_SMTP_PASSWORD", originalPassword);
   resetDevLeads();
 });
 
@@ -49,6 +49,8 @@ const lead = {
   platform: "SALLA",
   coverageArea: "RIYADH_ALL",
 };
+
+const alertLead = { ...lead, id: "lead-test-1", createdAt: "2027-01-01T22:30:00.000Z" };
 
 test("الإنتاج بلا DATABASE_URL يفشل بصوت عالٍ ولا يبتلع الطلب", async () => {
   delete process.env.DATABASE_URL;
@@ -72,76 +74,119 @@ test("التطوير بلا قاعدة بيانات يحفظ في مخزن ال�
   assert.equal(rows[0].email, lead.email);
 });
 
-test("بلا مزوّد مهيّأ لا يُدّعى الإرسال إطلاقاً", async () => {
-  delete process.env.LEAD_ALERT_PROVIDER;
-  delete process.env.RESEND_API_KEY;
+test("بلا مفتاح لا يُدّعى الإرسال إطلاقاً", async () => {
+  delete process.env.ZOHO_SMTP_PASSWORD;
 
   assert.equal(leadAlertConfigured(), false);
-  const result = await notifyNewLead(lead, async () => {
-    throw new Error("يجب ألا يُستدعى أي نداء شبكة بلا تهيئة");
+  const result = await notifyNewLead(alertLead, "home", async () => {
+    throw new Error("يجب ألا يُستدعى أي إرسال بلا مفتاح");
   });
   assert.deepEqual(result, { status: "SKIPPED", reason: "NOT_CONFIGURED" });
 });
 
-test("وجهة التنبيه تتبع متغيّر البيئة وإلا بريد الشركة المعلن", () => {
-  delete process.env.LEAD_ALERT_EMAIL;
+test("التنبيه إلى hello@ وحده، وفيه الجوال والصفحة والوقت بتوقيت الرياض", () => {
+  const mail = buildLeadAlert(alertLead, "quote");
   assert.equal(leadAlertRecipient(), "hello@qbl.sa");
-
-  process.env.LEAD_ALERT_EMAIL = "owner@qbl.sa";
-  assert.equal(leadAlertRecipient(), "owner@qbl.sa");
-});
-
-test("مع مزوّد مهيّأ يُرسل التنبيه ويُبلغ عن الفشل بصدق", async () => {
-  process.env.LEAD_ALERT_PROVIDER = "resend";
-  process.env.RESEND_API_KEY = "test-key-123456";
-  process.env.LEAD_ALERT_EMAIL = "sales@qbl.sa";
-
-  let seenUrl = "";
-  let seenBody: Record<string, unknown> = {};
-  const ok = await notifyNewLead(lead, async (url, init) => {
-    seenUrl = String(url);
-    seenBody = JSON.parse(String((init as RequestInit).body));
-    return new Response("{}", { status: 200 });
-  });
-
-  assert.deepEqual(ok, { status: "SENT", provider: "resend", to: "sales@qbl.sa" });
-  assert.equal(seenUrl, "https://api.resend.com/emails");
-  assert.deepEqual(seenBody.to, ["sales@qbl.sa"]);
-  assert.equal(seenBody.reply_to, lead.email);
-  assert.ok(String(seenBody.text).includes(lead.phone));
-
-  // التأهيل يصل في نفس البريد: قيمته في أول مكالمة، لا في لوحة تُفتح لاحقاً.
-  const text = String(seenBody.text);
+  assert.equal(mail.to, "hello@qbl.sa");
+  assert.equal(mail.from.address, "hello@qbl.sa");
+  assert.equal(mail.replyTo, alertLead.email);
+  assert.match(mail.text, /^الجوال: 0555555555$/m);
+  assert.match(mail.text, /^الصفحة: صفحة عرض السعر$/m);
+  // 22:30 بالتوقيت العالمي هي 1:30 من اليوم التالي في الرياض.
+  assert.match(mail.text, /^الوقت: .*2 يناير 2027.*1:30.*بتوقيت الرياض$/m);
   for (const label of ["٥١–١٠٠ طلب يومياً", "سلّة", "كل الرياض"]) {
-    assert.ok(text.includes(label), `بريد التنبيه بلا «${label}»`);
+    assert.ok(mail.text.includes(label), `بريد التنبيه بلا «${label}»`);
   }
-  assert.ok(!text.includes("V51_100"), "البريد يعرض الثابت اللاتيني بدل التسمية العربية");
-
-  const failed = await notifyNewLead(lead, async () => new Response("nope", { status: 401 }));
-  assert.equal(failed.status, "FAILED");
-  assert.equal(failed.status === "FAILED" ? failed.reason : "", "HTTP 401");
-
-  const threw = await notifyNewLead(lead, async () => {
-    throw new Error("network down");
-  });
-  assert.equal(threw.status, "FAILED");
+  assert.ok(!mail.text.includes("V51_100"), "البريد يعرض الثابت اللاتيني بدل التسمية العربية");
 });
 
-test("الحقل غير المُجاب عنه يُعلَن «لم يُحدَّد» ولا يُحذف من البريد", async () => {
-  process.env.LEAD_ALERT_PROVIDER = "resend";
-  process.env.RESEND_API_KEY = "test-key-123456";
+test("نجاح الإرسال وفشله يُبلَّغان بصدق، والسجل بلا بيانات الزائر", async () => {
+  process.env.ZOHO_SMTP_PASSWORD = "test only value";
+  const logged: string[] = [];
+  const original = { info: console.info, error: console.error };
+  console.info = console.error = (...args: unknown[]) => void logged.push(args.map(String).join(" "));
+  try {
+    assert.deepEqual(await notifyNewLead(alertLead, "home", async () => {}), { status: "SENT" });
 
-  let text = "";
-  await notifyNewLead({ ...lead, dailyVolume: "", platform: "", coverageArea: "" }, async (_url, init) => {
-    text = String(JSON.parse(String((init as RequestInit).body)).text);
-    return new Response("{}", { status: 200 });
-  });
+    const refused = Object.assign(new Error(`535 rejected ${alertLead.email}`), { code: "EAUTH", responseCode: 535 });
+    assert.deepEqual(await notifyNewLead(alertLead, "home", async () => { throw refused; }), {
+      status: "FAILED",
+      reason: "EAUTH 535",
+    });
+    assert.deepEqual(await notifyNewLead(alertLead, "home", async () => { throw new Error(alertLead.phone); }), {
+      status: "FAILED",
+      reason: "UNKNOWN",
+    });
+  } finally {
+    Object.assign(console, original);
+  }
+
+  const log = logged.join("\n");
+  assert.ok(log.includes(alertLead.id), "السجل بلا معرّف الطلب لا ينفع في التتبع");
+  for (const secret of [alertLead.name, alertLead.phone, alertLead.email, alertLead.company, "testonlyvalue"]) {
+    assert.ok(!log.includes(secret), `السجل يكشف «${secret}»`);
+  }
+});
+
+test("الحقل غير المُجاب عنه يُعلَن «لم يُحدَّد» ولا يُحذف من البريد", () => {
+  const { text } = buildLeadAlert({ ...alertLead, dailyVolume: "", platform: "", coverageArea: "" }, "home");
 
   // الصمت في بريد مبيعات يُقرأ خطأً كإغفال من النظام بدل اختيار من العميل.
   assert.equal((text.match(/لم يُحدَّد/g) ?? []).length, 3, "الحقول غير المُجاب عنها يجب أن تُعلَن الثلاثة");
   for (const label of ["حجم الطلبات", "المنصة", "نطاق التغطية"]) {
     assert.ok(text.includes(label), `بريد التنبيه بلا سطر «${label}»`);
   }
+});
+
+/** الرسالة كما تخرج على السلك: المكتبة هي من يبني الترويسات، فالفحص على ناتجها. */
+test("لا يستطيع الزائر إضافة ترويسة أو مستقبِل إلى الرسالة", async () => {
+  const mail = buildLeadAlert(
+    {
+      ...alertLead,
+      name: "زائر\r\nBcc: victim@example.com",
+      company: "متجر\r\nBcc: victim@example.com\r\n\r\nنص مزور",
+      message: "سطر\r\n.\r\nRCPT TO:<victim@example.com>",
+    },
+    "home",
+  );
+  const { envelope, message } = await createTransport({ streamTransport: true, buffer: true }).sendMail(mail);
+  assert.deepEqual(envelope, { from: "hello@qbl.sa", to: ["hello@qbl.sa"] });
+
+  const head = String(message).split(/\r?\n\r?\n/)[0];
+  const names = head.split(/\r?\n/).filter((line) => /^[A-Za-z-]+:/.test(line)).map((line) => line.split(":")[0].toLowerCase());
+  for (const name of ["bcc", "cc"]) assert.ok(!names.includes(name), `ترويسة ${name} مزروعة`);
+  assert.equal(names.filter((name) => name === "to").length, 1);
+  assert.equal(names.filter((name) => name === "subject").length, 1);
+});
+
+test("عدّ الطلبات الأخيرة يميّز الجوال نفسه — عليه يقوم وقف التكرار", async () => {
+  delete process.env.DATABASE_URL;
+  setNodeEnv("development");
+
+  await saveLead(lead);
+  await saveLead(lead);
+  await saveLead({ ...lead, phone: "0500000000" });
+  assert.deepEqual(await countRecentLeads(lead.phone, new Date(Date.now() - 60_000)), { samePhone: 2, total: 3 });
+  assert.deepEqual(await countRecentLeads(lead.phone, new Date(Date.now() + 60_000)), { samePhone: 0, total: 0 });
+});
+
+test("الحفظ يسبق التنبيه، والتنبيه بعد رد الزائر، والمساران يمران من باب واحد", () => {
+  const source = readFileSync(new URL("../lib/lead-intake.ts", import.meta.url), "utf8");
+  const [saved, deferred, sent] = ["await saveLead(", "after(async", "await notifyNewLead("].map((text) => source.indexOf(text));
+  assert.ok(saved > 0 && saved < deferred && deferred < sent, "ترتيب الحفظ ثم التأجيل ثم التنبيه انكسر");
+
+  for (const file of ["lib/actions.ts", "app/api/quote/route.ts"]) {
+    const caller = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.match(caller, /await receiveLead\(/, `${file} لا يمر من الاستلام الموحد`);
+    assert.match(caller, /acquireRatePermit\(`quote:ip:/, `${file} بلا حدّ معدل`);
+    assert.ok(!/persist[^`]*",\s*error/.test(caller), `${file} يسجّل الخطأ كاملاً وفيه بيانات الزائر`);
+  }
+});
+
+test("الصفحة المرسلة من المتصفح لا يُقبل منها إلا المعروف", () => {
+  assert.equal(parseLeadSource("home"), "home");
+  assert.equal(parseLeadSource("quote"), "quote");
+  for (const value of [undefined, null, "", "admin", "home\nBcc: x", "__proto__"]) assert.equal(parseLeadSource(value), "unknown");
 });
 
 /**
@@ -166,22 +211,16 @@ test("saveLead تحفظ حقول التأهيل وتعيدها listLeads كما 
 test("طلب بالاسم والجوال وحدهما يُحفظ ويصل تنبيهه بلا عنوان رد فارغ", async () => {
   delete process.env.DATABASE_URL;
   setNodeEnv("development");
-  process.env.LEAD_ALERT_PROVIDER = "resend";
-  process.env.RESEND_API_KEY = "test-key-123456";
 
   const minimal = { ...lead, company: "", email: "", message: "", dailyVolume: "", platform: "", coverageArea: "" };
-  await saveLead(minimal);
+  const saved = await saveLead(minimal);
   const [row] = await listLeads();
   assert.equal(row.phone, lead.phone);
   assert.equal(row.company, "");
 
-  let sent: Record<string, unknown> = {};
-  await notifyNewLead(minimal, async (_url, init) => {
-    sent = JSON.parse(String((init as RequestInit).body));
-    return new Response("{}", { status: 200 });
-  });
-  assert.ok(!("reply_to" in sent), "عنوان رد فارغ يجعل المزوّد يرفض البريد");
-  assert.equal(sent.subject, `طلب عرض سعر — ${lead.name}`);
-  assert.match(String(sent.text), /^المنشأة: لم يُكتب$/m);
-  assert.match(String(sent.text), /^البريد: لم يُكتب$/m);
+  const mail = buildLeadAlert(saved, "home");
+  assert.ok(!("replyTo" in mail), "عنوان رد فارغ يجعل الخادم يرفض البريد");
+  assert.equal(mail.subject, `طلب عرض سعر — ${lead.name}`);
+  assert.match(mail.text, /^المنشأة: لم يُكتب$/m);
+  assert.match(mail.text, /^البريد: لم يُكتب$/m);
 });
