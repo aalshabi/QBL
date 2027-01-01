@@ -83,9 +83,9 @@ test("بلا مزوّد مهيّأ لا يُدّعى الإرسال إطلاقا
   assert.deepEqual(result, { status: "SKIPPED", reason: "NOT_CONFIGURED" });
 });
 
-test("وجهة التنبيه تتبع متغيّر البيئة وإلا بريد المبيعات الرسمي", () => {
+test("وجهة التنبيه تتبع متغيّر البيئة وإلا بريد الشركة المعلن", () => {
   delete process.env.LEAD_ALERT_EMAIL;
-  assert.equal(leadAlertRecipient(), "sales@qbl.sa");
+  assert.equal(leadAlertRecipient(), "hello@qbl.sa");
 
   process.env.LEAD_ALERT_EMAIL = "owner@qbl.sa";
   assert.equal(leadAlertRecipient(), "owner@qbl.sa");
