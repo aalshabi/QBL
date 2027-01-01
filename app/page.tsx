@@ -142,15 +142,15 @@ export default function Home() {
           <ol className="mt-8 divide-y border-y">
             {BUYER_MESSAGES.map((row) => (
               <li key={row.message} className="grid gap-4 py-6 lg:grid-cols-[17rem_1fr_1fr] lg:gap-10">
-                <p className="w-fit rounded-2xl rounded-ss-sm bg-frost px-4 py-3 text-lg font-bold text-primary">
+                <h3 className="w-fit self-start rounded-2xl rounded-ss-sm bg-frost px-4 py-3 text-lg font-bold text-primary">
                   {row.message}
-                </p>
+                </h3>
                 <div>
-                  <h3 className="text-sm font-bold text-ink-600">ما نفعله</h3>
+                  <p className="text-sm font-bold text-ink-600">ما نفعله</p>
                   <p className="mt-1 leading-7 text-foreground">{row.action}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-ink-600">ما تكسبه</h3>
+                  <p className="text-sm font-bold text-ink-600">ما تكسبه</p>
                   <p className="mt-1 flex items-start gap-2 font-medium leading-7 text-primary">
                     <Check className="mt-1.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                     {row.gain}
