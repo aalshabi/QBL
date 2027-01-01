@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { submitLead, type LeadResult } from "@/lib/actions";
-import { whatsappLink } from "@/lib/contact";
+import { SAUDI_MOBILE_ERROR, saudiMobile, whatsappLink } from "@/lib/contact";
 // من lib/lead-options لا lib/lead-schema: هذا مكوّن عميل، والثاني يبني مخطط
 // zod في أعلى الوحدة فيجرّ مشغّله كاملاً إلى حزمة /quote بلا أن ينفّذه المتصفح.
 import {
@@ -39,7 +39,7 @@ function whatsappCopy(formData: FormData): string {
     [
       "السلام عليكم، أرغب بعرض سعر لتوصيل طلبات متجري داخل الرياض (من نموذج qbl.sa).",
       `الاسم: ${value("name")}`,
-      `المتجر: ${value("company")}`,
+      value("company") && `المتجر: ${value("company")}`,
       volume && `عدد الطلبات: ${volume}`,
       details && `التفاصيل: ${details}`,
     ]
@@ -50,12 +50,20 @@ function whatsappCopy(formData: FormData): string {
 
 async function action(_prev: FormState, formData: FormData): Promise<FormState> {
   const whatsapp = whatsappCopy(formData);
+  // نفس فحص الخادم قبل الإرسال، فيظهر الخطأ فوراً. الخادم يبقى صاحب القرار.
+  if (!saudiMobile(String(formData.get("phone") ?? ""))) {
+    return { ok: false, error: SAUDI_MOBILE_ERROR, whatsapp };
+  }
   try {
     return { ...(await submitLead(formData)), whatsapp };
   } catch {
     // انقطاع الشبكة يرمي هنا، وبلا التقاطه تسقط الصفحة كلها ومعها ما كتبه الزائر.
     return { ok: false, error: "تعذر الاتصال، حاول مرة أخرى.", whatsapp };
   }
+}
+
+function Optional() {
+  return <span className="font-normal text-muted-foreground">(اختياري)</span>;
 }
 
 /**
@@ -78,7 +86,7 @@ function ChoiceField({
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>
-        {label} <span className="font-normal text-muted-foreground">(اختياري)</span>
+        {label} <Optional />
       </Label>
       <select
         id={id}
@@ -98,8 +106,9 @@ function ChoiceField({
 }
 
 /**
- * `short` لصفحة الهبوط: الحقول الإلزامية الأربعة، وعدد الطلبات، وسطر للمنتج وحي
+ * `short` لصفحة الهبوط: بيانات التواصل، وعدد الطلبات، وسطر للمنتج وحي
  * الاستلام. المنصة والنطاق يبقيان في /quote، ويُستدركان في أول مكالمة.
+ * الإلزامي في النموذجين الاسم والجوال وحدهما (قرار المالك، 2027-01-01).
  */
 export function QuoteForm({ short = false }: { short?: boolean }) {
   const [state, formAction, pending] = useActionState(action, INITIAL);
@@ -123,7 +132,7 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
           <div>
             <p className="font-bold text-primary">حفظنا طلبك</p>
             <p className="mt-1 text-sm leading-6 text-slatebrand">
-              سنتواصل معك على البيانات التي أدخلتها. ولرد أسرع، أرسل نسخة على واتساب: الرسالة مكتوبة، ويبقى أن تضغط إرسال.
+              سنتواصل معك على جوالك. ولرد أسرع، أرسل نسخة على واتساب: الرسالة مكتوبة، ويبقى أن تضغط إرسال.
             </p>
           </div>
         </div>
@@ -155,12 +164,6 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
           <Input id="name" name="name" autoComplete="name" minLength={2} maxLength={120} required className="h-11" />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="company">{short ? "اسم المتجر" : "اسم الشركة أو المتجر"}</Label>
-          <Input id="company" name="company" autoComplete="organization" minLength={2} maxLength={160} required className="h-11" />
-        </div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
           <Label htmlFor="phone">الجوال</Label>
           <Input
             id="phone"
@@ -168,14 +171,24 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
             type="tel"
             dir="ltr"
             autoComplete="tel"
-            minLength={8}
+            maxLength={24}
             placeholder="05xxxxxxxx"
             required
             className="h-11 text-start"
           />
         </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="email">البريد الإلكتروني</Label>
+          <Label htmlFor="company">
+            {short ? "اسم المتجر" : "اسم الشركة أو المتجر"} <Optional />
+          </Label>
+          <Input id="company" name="company" autoComplete="organization" maxLength={160} className="h-11" />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="email">
+            البريد الإلكتروني <Optional />
+          </Label>
           <Input
             id="email"
             name="email"
@@ -183,7 +196,6 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
             dir="ltr"
             autoComplete="email"
             placeholder="name@company.com"
-            required
             className="h-11 text-start"
           />
         </div>
@@ -198,7 +210,7 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
       <div className="grid gap-2">
         <Label htmlFor="message">
           {short ? "المنتج وحي الاستلام" : "ما الذي تحتاجه شركتك؟"}{" "}
-          <span className="font-normal text-muted-foreground">(اختياري)</span>
+          <Optional />
         </Label>
         <Textarea
           id="message"

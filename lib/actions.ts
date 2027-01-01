@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { SAUDI_MOBILE_ERROR } from "@/lib/contact";
 import { leadSchema } from "@/lib/lead-schema";
 import { saveLead } from "@/lib/leads";
 import { notifyNewLead } from "@/lib/notifications/lead-alert";
@@ -11,7 +12,10 @@ export async function submitLead(formData: FormData): Promise<LeadResult> {
   const parsed = leadSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { ok: false, error: "يرجى تعبئة كل الحقول بشكل صحيح." };
+    const invalid = new Set(parsed.error.issues.map((issue) => issue.path[0]));
+    if (invalid.has("phone")) return { ok: false, error: SAUDI_MOBILE_ERROR };
+    if (invalid.has("email")) return { ok: false, error: "البريد غير صحيح. صححه أو اتركه فارغاً." };
+    return { ok: false, error: "اكتب اسمك ورقم جوالك." };
   }
 
   try {

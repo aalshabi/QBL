@@ -66,20 +66,42 @@ test("كل زر يقود إلى /quote يحمل التسمية نفسها", () =
   assert.deepEqual(offenders, [], `تسميات مختلفة لنفس الإجراء:\n${offenders.join("\n")}`);
 });
 
-test("الشرح الحر اختياري — الطلب يمر بأربعة حقول", () => {
-  const withoutMessage = leadSchema.safeParse({
-    name: "عبدالله",
-    company: "علامة تجميل",
-    email: "ops@example.com",
-    phone: "0550000000",
-  });
-
-  assert.equal(withoutMessage.success, true, "الطلب بلا شرح يجب أن يُقبل");
-  assert.equal(withoutMessage.success && withoutMessage.data.message, "", "الغياب يُخزَّن نصاً فارغاً لا null");
+test("الاسم والجوال يكفيان — الباقي يُخزَّن نصاً فارغاً", () => {
+  // النموذج يرسل الحقل المتروك ""، والمسار العام قد لا يرسله أصلاً. كلاهما يمر.
+  for (const extra of [{}, { company: "", email: "", message: "" }]) {
+    const parsed = leadSchema.safeParse({ name: "عبدالله", phone: "0550000000", ...extra });
+    assert.equal(parsed.success, true, "الطلب بالاسم والجوال وحدهما يجب أن يُقبل");
+    if (!parsed.success) continue;
+    for (const key of ["company", "email", "message"] as const) {
+      assert.equal(parsed.data[key], "", `${key}: الغياب يُخزَّن نصاً فارغاً لا null`);
+    }
+  }
 });
 
-test("الحقول الأربعة الأساسية تبقى إلزامية", () => {
-  for (const missing of ["name", "company", "email", "phone"]) {
+test("البريد اختياري، والمكتوب خطأً يُعاد للتصحيح", () => {
+  const base = { name: "عبدالله", phone: "0550000000" };
+  assert.equal(leadSchema.safeParse({ ...base, email: "ops@example.com" }).success, true);
+  assert.equal(leadSchema.safeParse({ ...base, email: "ops@" }).success, false);
+});
+
+test("الجوال السعودي يُقبل بصيغه الشائعة ويُخزَّن بصيغة واحدة", () => {
+  for (const phone of ["0550000000", "٠٥٥٠٠٠٠٠٠٠", "055 000 0000", "+966550000000", "00966 55-000-0000", "9660550000000", "550000000"]) {
+    const parsed = leadSchema.safeParse({ name: "عبدالله", phone });
+    assert.equal(parsed.success && parsed.data.phone, "0550000000", `رُفض ${phone}`);
+  }
+  for (const phone of ["", "055", "05500000001", "0112345678", "+201001234567", "abc0550000000"]) {
+    assert.equal(leadSchema.safeParse({ name: "عبدالله", phone }).success, false, `قُبل ${phone}`);
+  }
+});
+
+test("النموذج يشترط الاسم والجوال وحدهما", () => {
+  const inputs = [...read("components/marketing/quote-form.tsx").matchAll(/<(?:Input|Textarea|select)\b[^>]*>/g)].map((m) => m[0]);
+  const required = inputs.filter((tag) => /\srequired\b/.test(tag)).map((tag) => /name="(\w+)"/.exec(tag)?.[1]);
+  assert.deepEqual(required, ["name", "phone"]);
+});
+
+test("الاسم والجوال يبقيان إلزاميين", () => {
+  for (const missing of ["name", "phone"]) {
     const payload: Record<string, string> = {
       name: "عبدالله",
       company: "علامة تجميل",

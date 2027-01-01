@@ -56,13 +56,23 @@ function qualificationLines(lead: LeadAlertInput): string[] {
   return ["التأهيل:", ...rows.map(([label, value]) => `${label}: ${value || "لم يُحدَّد"}`)];
 }
 
+/** المتجر والبريد اختياريان: الغائب يُعلَن «لم يُكتب» ولا يُترك سطراً مبتوراً. */
+function optionalLine(value: string): string {
+  return oneLine(value) || "لم يُكتب";
+}
+
+/** ما يميّز الطلب في سطر الموضوع: المتجر إن كُتب، وإلا اسم صاحبه. */
+function leadTitle(lead: LeadAlertInput): string {
+  return oneLine(lead.company) || oneLine(lead.name);
+}
+
 function body(lead: LeadAlertInput): string {
   return [
     `طلب عرض سعر جديد من ${CONTACT_DOMAIN}`,
     "",
     `الاسم: ${oneLine(lead.name)}`,
-    `المنشأة: ${oneLine(lead.company)}`,
-    `البريد: ${oneLine(lead.email)}`,
+    `المنشأة: ${optionalLine(lead.company)}`,
+    `البريد: ${optionalLine(lead.email)}`,
     `الجوال: ${oneLine(lead.phone)}`,
     "",
     ...qualificationLines(lead),
@@ -99,8 +109,8 @@ export async function notifyNewLead(
       body: JSON.stringify({
         from: process.env.LEAD_ALERT_FROM?.trim() || `QBL <${CONTACT_EMAILS.info}>`,
         to: [to],
-        reply_to: lead.email,
-        subject: `طلب عرض سعر — ${oneLine(lead.company)}`,
+        ...(lead.email ? { reply_to: lead.email } : {}),
+        subject: `طلب عرض سعر — ${leadTitle(lead)}`,
         text: body(lead),
       }),
     });
