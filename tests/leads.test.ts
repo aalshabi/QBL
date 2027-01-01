@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { createTransport } from "nodemailer";
+import { alertDecision } from "@/lib/lead-intake";
 import { parseLeadSource } from "@/lib/lead-options";
 import {
   LeadStorageUnavailableError,
-  countRecentLeads,
+  countLeadsThisHour,
   devLeadCount,
   listLeads,
   resetDevLeads,
   saveLead,
 } from "@/lib/leads";
-import { buildLeadAlert, leadAlertConfigured, leadAlertRecipient, notifyNewLead } from "@/lib/notifications/lead-alert";
+import { buildLeadAlert, leadAlertConfigured, leadAlertRecipient, notifyAlertLimit, notifyNewLead } from "@/lib/notifications/lead-alert";
 
 const originalDatabaseUrl = process.env.DATABASE_URL;
 const originalNodeEnv = process.env.NODE_ENV;
@@ -159,15 +160,45 @@ test("لا يستطيع الزائر إضافة ترويسة أو مستقبِل
   assert.equal(names.filter((name) => name === "subject").length, 1);
 });
 
-test("عدّ الطلبات الأخيرة يميّز الجوال نفسه — عليه يقوم وقف التكرار", async () => {
+test("ترتيب الطلب في ساعته يُحسب حتى لحظته، ويميّز الجوال نفسه", async () => {
   delete process.env.DATABASE_URL;
   setNodeEnv("development");
 
-  await saveLead(lead);
-  await saveLead(lead);
+  const first = await saveLead(lead);
+  await new Promise((resolve) => setTimeout(resolve, 5));
   await saveLead({ ...lead, phone: "0500000000" });
-  assert.deepEqual(await countRecentLeads(lead.phone, new Date(Date.now() - 60_000)), { samePhone: 2, total: 3 });
-  assert.deepEqual(await countRecentLeads(lead.phone, new Date(Date.now() + 60_000)), { samePhone: 0, total: 0 });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const last = await saveLead(lead);
+  // لحظة رأس الساعة نفسها تفصل الطلبات بين ساعتين: يُتجاوز الفحص ولا يُكذب.
+  if (first.createdAt.slice(0, 13) !== last.createdAt.slice(0, 13)) return;
+
+  assert.deepEqual(await countLeadsThisHour(first), { samePhone: 1, total: 1 });
+  assert.deepEqual(await countLeadsThisHour(last), { samePhone: 2, total: 3 });
+});
+
+test("وقف التكرار لا يكون صامتاً: إشعار عند الحد ثم سكوت", () => {
+  assert.equal(alertDecision({ samePhone: 1, total: 1 }), "ALERT");
+  assert.equal(alertDecision({ samePhone: 3, total: 30 }), "ALERT");
+  assert.equal(alertDecision({ samePhone: 4, total: 4 }), "QUIET");
+  assert.equal(alertDecision({ samePhone: 1, total: 31 }), "LIMIT_NOTICE");
+  assert.equal(alertDecision({ samePhone: 31, total: 31 }), "LIMIT_NOTICE");
+  assert.equal(alertDecision({ samePhone: 1, total: 34 }), "QUIET");
+});
+
+test("إشعار الحد بلا بيانات زوار وإلى hello@ وحده", async () => {
+  process.env.ZOHO_SMTP_PASSWORD = "test only value";
+  const sent: { to: string; replyTo?: string; text: string }[] = [];
+  await notifyAlertLimit(30, async (mail) => void sent.push(mail));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "hello@qbl.sa");
+  assert.ok(!("replyTo" in sent[0]));
+  assert.ok(sent[0].text.includes("العملاء المحتملون"));
+});
+
+test("محارف قلب الاتجاه لا تصل البريد", () => {
+  const { text, subject } = buildLeadAlert({ ...alertLead, company: "متجر\u202eabc\u2066", message: "نص\u202e مقلوب\r\nسطر ثان" }, "home");
+  assert.ok(!/[\u202a-\u202e\u2066-\u2069\r]/.test(text + subject));
+  assert.match(text, /مقلوب\nسطر ثان$/);
 });
 
 test("الحفظ يسبق التنبيه، والتنبيه بعد رد الزائر، والمساران يمران من باب واحد", () => {

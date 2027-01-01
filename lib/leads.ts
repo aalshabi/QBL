@@ -54,19 +54,28 @@ export async function saveLead(input: LeadInput): Promise<LeadRecord> {
   };
 }
 
-/** عدد الطلبات منذ وقت معين، إجمالاً ومن الجوال نفسه. يشمل الطلب المحفوظ للتو. */
-export async function countRecentLeads(
-  phone: string,
-  since: Date,
+/**
+ * ترتيب الطلب في ساعته، إجمالاً وبين طلبات الجوال نفسه. العدّ حتى لحظة الطلب لا
+ * حتى الآن: دفعة تصل معاً يأخذ كل طلب فيها ترتيبه، فلا تُسكت الدفعة كلها.
+ */
+export async function countLeadsThisHour(
+  lead: Pick<LeadRecord, "phone" | "createdAt">,
 ): Promise<{ samePhone: number; total: number }> {
+  const until = new Date(lead.createdAt);
+  const since = new Date(until);
+  since.setUTCMinutes(0, 0, 0);
+
   if (!process.env.DATABASE_URL) {
-    const recent = devLeads.filter((lead) => new Date(lead.createdAt) >= since);
-    return { samePhone: recent.filter((lead) => lead.phone === phone).length, total: recent.length };
+    const inHour = devLeads.filter((row) => {
+      const at = new Date(row.createdAt);
+      return at >= since && at <= until;
+    });
+    return { samePhone: inHour.filter((row) => row.phone === lead.phone).length, total: inHour.length };
   }
 
-  const createdAt = { gte: since };
+  const createdAt = { gte: since, lte: until };
   const [samePhone, total] = await Promise.all([
-    getPrisma().lead.count({ where: { phone, createdAt } }),
+    getPrisma().lead.count({ where: { phone: lead.phone, createdAt } }),
     getPrisma().lead.count({ where: { createdAt } }),
   ]);
   return { samePhone, total };

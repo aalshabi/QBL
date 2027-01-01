@@ -20,9 +20,10 @@ export async function submitLead(formData: FormData): Promise<LeadResult> {
     return { ok: false, error: "اكتب اسمك ورقم جوالك." };
   }
 
-  // الحد نفسه في /api/quote وبالمفتاح نفسه. يُحسب بعد الفحص حتى لا يستهلكه خطأ كتابة.
+  // أوسع من حد /api/quote: شبكات الجوال تُخرج مئات المشتركين من عنوان واحد. ويُحسب بعد
+  // الفحص حتى لا يستهلكه خطأ كتابة.
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const permit = acquireRatePermit(`quote:ip:${ip}`, 5, 2);
+  const permit = acquireRatePermit(`quote:ip:form:${ip}`, 20, 10);
   if (!permit.ok) {
     return { ok: false, error: "محاولات كثيرة، حاول بعد دقيقة." };
   }

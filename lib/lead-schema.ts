@@ -55,7 +55,7 @@ export const leadSchema = z.object({
   name: z.string().trim().min(2).max(120),
   company: z.string().trim().max(160).optional().default(""),
   // فارغ أو بريد صحيح: المكتوب خطأً يُعاد إلى الزائر ليصححه ولا يُخزَّن.
-  email: z.union([z.literal(""), z.string().trim().email()]).optional().default(""),
+  email: z.union([z.literal(""), z.string().trim().max(254).email()]).optional().default(""),
   phone: z.string().transform((value, context) => {
     const mobile = saudiMobile(value);
     if (mobile) return mobile;
