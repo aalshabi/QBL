@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowLeft, Check, MessageCircle, Phone } from "lucide-react";
 import { FaqList } from "@/components/marketing/faq-list";
 import { LandingHeader } from "@/components/marketing/landing-header";
-import { LandingStickyBar } from "@/components/marketing/landing-sticky-bar";
+import { LandingWhatsappButton } from "@/components/marketing/landing-whatsapp-button";
 import { QuoteForm } from "@/components/marketing/quote-form";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
@@ -141,7 +141,7 @@ export default function Home() {
           <p className="mt-3 max-w-2xl leading-8 text-slatebrand">وهذا ما نفعله حتى تقل، أو يكون جوابها جاهزاً عندك.</p>
           <ol className="mt-8 divide-y border-y">
             {BUYER_MESSAGES.map((row) => (
-              <li key={row.message} className="grid gap-4 py-6 lg:grid-cols-[17rem_1fr_1fr] lg:items-center lg:gap-10">
+              <li key={row.message} className="grid gap-4 py-6 lg:grid-cols-[17rem_1fr_1fr] lg:gap-10">
                 <p className="w-fit rounded-2xl rounded-ss-sm bg-frost px-4 py-3 text-lg font-bold text-primary">
                   {row.message}
                 </p>
@@ -276,9 +276,7 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
-      {/* ارتفاع الشريط السفلي على الجوال، حتى لا يغطي آخر سطر في التذييل. */}
-      <div className="h-20 bg-primary lg:hidden" aria-hidden="true" />
-      <LandingStickyBar whatsapp={WHATSAPP} />
+      <LandingWhatsappButton href={WHATSAPP} />
     </>
   );
 }
