@@ -32,9 +32,9 @@ These rows supersede the ones above. The evidence is the owner's own statement, 
 | Storage and order preparation | Ready | Through partners only |
 | Store creation or development at no charge | Ready | Only for stores that sign a delivery agreement; the platform subscription is not included |
 
-### Waiting for the owner's decision on the public site (2027-01-01)
+### Homepage blocks with a switch (2027-01-01)
 
-Approved for offers and profile files, not yet for `qbl.sa`. Each has a switch in `lib/landing.ts`, off by default.
+Approved for offers and profile files. The first two are on in the homepage version the owner reviews before release; releasing that version is the approval for `qbl.sa`. Client names stay off. Switches: `lib/landing.ts`. Turn `trialOffer` off the day the offer ends.
 
 | Block | Switch | Evidence |
 |---|---|---|

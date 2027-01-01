@@ -2,18 +2,17 @@
 // الهدف الواحد للصفحة: أن يطلب التاجر عرض سعر، بالنموذج أو بواتساب.
 
 /**
- * كتل جاهزة تنتظر قرار المالك. مطفأة لأن اعتمادها كان لملفات العرض والرسائل لا
- * للموقع العام، وما يُنشر هنا يبقى في نتائج البحث بعد انتهاء العرض.
- * التشغيل: اجعل القيمة true بعد موافقته، وحدّث docs/qbl/claim-register.md. وشعارات
- * العملاء تُضاف أولاً إلى public/clients (موجودة في فرع feat/landing-home-offers).
+ * كتل لها مفتاح. العرض والرقم ظاهران في النسخة التي يوافق المالك على نشرها، ويُطفأ
+ * العرض هنا يوم ينتهي. شعارات العملاء مطفأة: لم تُستأذن الشركات في الموقع العام،
+ * وتُضاف ملفاتها إلى public/clients قبل تشغيلها. السجل: docs/qbl/claim-register.md.
  */
 export const LANDING_BLOCKS: {
   trialOffer: boolean;
   deliveredCount: boolean;
   clients: boolean;
 } = {
-  trialOffer: false,
-  deliveredCount: false,
+  trialOffer: true,
+  deliveredCount: true,
   clients: false,
 };
 

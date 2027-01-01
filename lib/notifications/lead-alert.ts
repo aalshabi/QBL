@@ -19,9 +19,9 @@ export type LeadAlertResult =
   | { status: "SKIPPED"; reason: "NOT_CONFIGURED" }
   | { status: "FAILED"; provider: string; to: string; reason: string };
 
-/** وجهة التنبيه: متغيّر البيئة أولاً، وإلا بريد المبيعات الرسمي في lib/site.ts. */
+/** وجهة التنبيه: متغيّر البيئة أولاً، وإلا بريد الشركة المعلن hello@ في lib/contact.ts. */
 export function leadAlertRecipient(): string {
-  return process.env.LEAD_ALERT_EMAIL?.trim() || CONTACT_EMAILS.sales;
+  return process.env.LEAD_ALERT_EMAIL?.trim() || CONTACT_EMAILS.hello;
 }
 
 export function leadAlertConfigured(): boolean {
