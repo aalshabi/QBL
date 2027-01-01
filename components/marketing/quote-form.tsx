@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { submitLead, type LeadResult } from "@/lib/actions";
 import { whatsappLink } from "@/lib/contact";
@@ -31,13 +31,17 @@ const INITIAL: FormState = { ok: false };
 function whatsappCopy(formData: FormData): string {
   const value = (key: string) => String(formData.get(key) ?? "").trim();
   const volume = choiceLabel(DAILY_VOLUME_OPTIONS, value("dailyVolume"));
+  // الحرف العربي ستة رموز في الرابط، والنص الكامل قد يتجاوز ما تقبله المتصفحات.
+  // المحفوظ في القاعدة كامل؛ المختصر هنا نسخة واتساب وحدها.
+  const message = value("message");
+  const details = message.length > 600 ? `${message.slice(0, 600)}…` : message;
   return whatsappLink(
     [
       "السلام عليكم، أرغب بعرض سعر لتوصيل طلبات متجري داخل الرياض (من نموذج qbl.sa).",
       `الاسم: ${value("name")}`,
       `المتجر: ${value("company")}`,
       volume && `عدد الطلبات: ${volume}`,
-      value("message") && `التفاصيل: ${value("message")}`,
+      details && `التفاصيل: ${details}`,
     ]
       .filter(Boolean)
       .join("\n"),
@@ -99,16 +103,27 @@ function ChoiceField({
  */
 export function QuoteForm({ short = false }: { short?: boolean }) {
   const [state, formAction, pending] = useActionState(action, INITIAL);
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // النموذج الطويل يختفي ومعه الزر المركَّز عليه، فيبقى التأكيد على الجوال خارج
+  // الشاشة. نقل التركيز إليه يُظهره ويقرؤه قارئ الشاشة.
+  useEffect(() => {
+    if (state.ok) doneRef.current?.focus();
+  }, [state.ok]);
 
   if (state.ok) {
     return (
-      <div role="status" className="rounded-lg border border-accent/30 bg-frost-50 p-5">
+      <div
+        ref={doneRef}
+        tabIndex={-1}
+        className="scroll-mt-24 rounded-lg border border-accent/30 bg-frost-50 p-5 outline-none"
+      >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
           <div>
             <p className="font-bold text-primary">حفظنا طلبك</p>
             <p className="mt-1 text-sm leading-6 text-slatebrand">
-              أرسل نسخة منه على واتساب ليصل إلى المبيعات الآن. الرسالة مكتوبة، ويبقى أن تضغط إرسال.
+              سنتواصل معك على البيانات التي أدخلتها. ولرد أسرع، أرسل نسخة على واتساب: الرسالة مكتوبة، ويبقى أن تضغط إرسال.
             </p>
           </div>
         </div>
