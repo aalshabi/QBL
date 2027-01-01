@@ -142,7 +142,7 @@ export default function Home() {
           <ol className="mt-8 divide-y border-y">
             {BUYER_MESSAGES.map((row) => (
               <li key={row.message} className="grid gap-4 py-6 lg:grid-cols-[17rem_1fr_1fr] lg:gap-10">
-                <p className="w-fit rounded-2xl rounded-ss-sm bg-frost px-4 py-3 text-lg font-bold text-primary">
+                <p className="w-fit self-start rounded-2xl rounded-ss-sm bg-frost px-4 py-3 text-lg font-bold text-primary">
                   {row.message}
                 </p>
                 <div>
