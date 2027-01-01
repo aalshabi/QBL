@@ -29,6 +29,15 @@ export function runVercelBuild(vercelEnv = process.env.VERCEL_ENV) {
     console.info(`Skipping database migrations for Vercel environment: ${vercelEnv ?? "unknown"}`);
   }
 
+  // فرع فحص مؤقت: الاختبارات والتنسيق في بيئة البناء، بلا متغيرات المشروع حتى لا
+  // يصل اختبار إلى قاعدة بيانات أو مزوّد حقيقي. لا يُدمج.
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME };
+  for (const command of ["npx tsc --noEmit", "npm run lint", "npm test"]) {
+    const result = spawnSync("sh", ["-c", command], { encoding: "utf8", env, maxBuffer: 64e6 });
+    const lines = `${result.stdout}\n${result.stderr}`.split("\n");
+    console.info(`CHECK ${command} → exit ${result.status}`);
+    console.info(lines.filter((l) => /not ok|^# (tests|pass|fail)|error|warning|✖|ℹ (tests|pass|fail)/i.test(l)).slice(0, 60).join("\n"));
+  }
   run("next", ["build", "--webpack"]);
 }
 
