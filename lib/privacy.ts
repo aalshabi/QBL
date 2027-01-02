@@ -8,7 +8,7 @@ export const PRIVACY_APPROVED: boolean = true;
 export const PRIVACY_UPDATED = "2 يناير 2027";
 
 export const PRIVACY_DECISIONS = {
-  leadUse: "لا نستخدمها لرسائل تسويقية، ولا نبيعها.",
+  leadUse: "لا نرسل لك رسائل تسويقية إلا بموافقتك، ولا نبيع بياناتك.",
   leadRetention: "12 شهراً من آخر تواصل بيننا، ثم نحذفها من الموقع ومن البريد.",
   shipmentRetention: "12 شهراً من التسليم، إلا ما يُلزمنا النظام بحفظه مدة أطول، مثل الفواتير.",
   mailCopy: "ونسخة من هذا البريد تصل إلى صندوق إدارة الشركة في Gmail.",
