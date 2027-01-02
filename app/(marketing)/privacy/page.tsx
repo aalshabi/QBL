@@ -161,8 +161,7 @@ export default function PrivacyPage() {
               term: "البريد",
               detail: (
                 <>
-                  <Latin>Zoho</Latin>، ويصله تنبيه فيه بيانات كل طلب عرض سعر.{" "}
-                  <Pending>{PRIVACY_DECISIONS.mailCopy}</Pending>
+                  <Latin>Zoho</Latin>، ويصله تنبيه فيه بيانات كل طلب عرض سعر.
                 </>
               ),
             },
