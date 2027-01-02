@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { submitLead, type LeadResult } from "@/lib/actions";
@@ -241,6 +242,14 @@ export function QuoteForm({ short = false }: { short?: boolean }) {
         <Send className="h-4 w-4" aria-hidden="true" />
         {pending ? "نرسل طلبك…" : "أرسل طلب عرض السعر"}
       </Button>
+      {/* تبويب جديد: الانتقال في التبويب نفسه يمسح ما كتبه الزائر. */}
+      <p className="text-xs leading-6 text-slatebrand">
+        بإرسال الطلب توافق على استخدام بياناتك للرد عليه وإعداد عرض السعر، كما في{" "}
+        <Link href="/privacy" target="_blank" className="font-bold text-primary underline underline-offset-4">
+          سياسة الخصوصية
+        </Link>
+        .
+      </p>
     </form>
   );
 }

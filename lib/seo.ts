@@ -108,6 +108,7 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/case-studies", priority: 0.5, changeFrequency: "monthly", lastModified: CONTENT_REVISION },
   { path: "/cold-chain-system", priority: 0.4, changeFrequency: "monthly" },
   { path: "/track", priority: 0.5, changeFrequency: "monthly", lastModified: CONTENT_REVISION },
+  { path: "/privacy", priority: 0.3, changeFrequency: "monthly", lastModified: "2027-01-02" },
   { path: "/en", priority: 0.5, changeFrequency: "monthly", lastModified: CONTENT_REVISION },
 ];
 

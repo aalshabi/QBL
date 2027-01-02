@@ -57,6 +57,7 @@ test("كل صفحة عامة تُصدّر metadata خاصة بها", () => {
     "/compliance": "app/(marketing)/compliance/page.tsx",
     "/sla": "app/(marketing)/sla/page.tsx",
     "/case-studies": "app/(marketing)/case-studies/page.tsx",
+    "/privacy": "app/(marketing)/privacy/page.tsx",
     "/en": "app/(marketing)/en/page.tsx",
     // الـ layout وحده يحمل ميتا التتبع.
     "/track": "app/(marketing)/track/layout.tsx",

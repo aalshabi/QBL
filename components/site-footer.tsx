@@ -61,9 +61,14 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} {company.officialName}. جميع الحقوق محفوظة.</p>
-          <Link href="/team" className="hover:text-white/80">
-            دخول الفريق
-          </Link>
+          <div className="flex gap-6">
+            <Link href="/privacy" className="text-white/80 hover:text-white">
+              سياسة الخصوصية
+            </Link>
+            <Link href="/team" className="hover:text-white/80">
+              دخول الفريق
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
